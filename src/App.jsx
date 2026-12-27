@@ -26,7 +26,7 @@ import Toast from './components/Toast';
 import ImportModal from './components/ImportModal';
 import LoginPage from './components/LoginPage';
 import MobileBottomNav from './components/MobileBottomNav';
-import { INITIAL_TODOS, DEFAULT_PROFILES } from './constants';
+import { DEFAULT_PROFILES } from './constants';
 import {
   generateId,
   fireCelebration,
@@ -46,6 +46,19 @@ const THEME_KEY = 'taskflow_theme';
 const PROFILES_KEY = 'taskflow_profiles_v1';
 const ACTIVE_PROFILE_KEY = 'taskflow_active_profile';
 const AUTH_SESSION_KEY = 'taskflow_auth_session';
+
+function getUserScope(session) {
+  if (!session) return null;
+  if (session.uid) return String(session.uid);
+  if (session.email) return String(session.email).trim().toLowerCase();
+  return null;
+}
+
+function getUserTodosStorageKey(session, profileId) {
+  const scope = getUserScope(session);
+  if (!scope || !profileId) return null;
+  return `taskflow_todos_${scope}_${profileId}`;
+}
 
 export default function App({ initialAuthSession = null }) {
   // Auth Session state (Mandatory Authentication Gate):
@@ -92,23 +105,12 @@ export default function App({ initialAuthSession = null }) {
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
-  // Todos state per active profile with safe fallback and deduplication
+  // Todos state strictly isolated per authenticated user & active profile (empty for new users)
   const [todos, setTodos] = useState(() => {
-    const storageKey = `taskflow_todos_${activeProfile.id}`;
-    let list = safeGetStorage(storageKey, null);
-    if (!list) {
-      const oldV2 = safeGetStorage('taskflow_todos_v2', null);
-      if (oldV2) list = oldV2;
-      else {
-        const oldV1 = safeGetStorage('taskflow_todos_v1', null);
-        if (oldV1) list = oldV1;
-      }
-    }
-
-    if (Array.isArray(list)) {
-      return deduplicateTasks(list);
-    }
-    return deduplicateTasks(INITIAL_TODOS);
+    const storageKey = getUserTodosStorageKey(authSession, activeProfile.id);
+    if (!storageKey) return [];
+    const list = safeGetStorage(storageKey, null);
+    return Array.isArray(list) ? deduplicateTasks(list) : [];
   });
 
   // Filter states
@@ -137,9 +139,7 @@ export default function App({ initialAuthSession = null }) {
   });
   const [toast, setToast] = useState(null);
   const undoStackRef = useRef(null);
-  const todosRef = useRef(todos);
   const activeProfileIdRef = useRef(activeProfile.id);
-  const firestoreSeededRef = useRef(new Set());
 
   useEffect(() => {
     activeProfileIdRef.current = activeProfile.id;
@@ -179,11 +179,6 @@ export default function App({ initialAuthSession = null }) {
     (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') ||
     (typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test');
 
-  // Keep latest todos available for async Firestore callbacks
-  useEffect(() => {
-    todosRef.current = todos;
-  }, [todos]);
-
   // Listen to Firebase Auth state (skipped in unit tests)
   useEffect(() => {
     if (isTestEnv) return undefined;
@@ -207,29 +202,17 @@ export default function App({ initialAuthSession = null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTestEnv]);
 
-  // Subscribe to Cloud Firestore todos for the signed-in user & active profile
+  // Subscribe to Cloud Firestore todos strictly under the signed-in user's UID & active profile
   useEffect(() => {
     const uid = authSession?.uid;
     if (!uid || isTestEnv) return undefined;
 
-    const scopeKey = `${uid}:${activeProfile.id}`;
     const unsubscribe = subscribeUserTodos(
       uid,
       activeProfile.id,
       (remoteTodos) => {
-        if (remoteTodos.length > 0) {
-          firestoreSeededRef.current.add(scopeKey);
-          setTodos(remoteTodos);
-        } else if (!firestoreSeededRef.current.has(scopeKey)) {
-          // First time connecting this empty profile: seed with current local tasks
-          firestoreSeededRef.current.add(scopeKey);
-          const localSeed = todosRef.current;
-          if (Array.isArray(localSeed) && localSeed.length > 0) {
-            batchSaveTodosToFirestore(uid, activeProfile.id, localSeed);
-          }
-        } else {
-          setTodos([]);
-        }
+        // Always reflect strictly this user's Firestore tasks (empty array for first-time users)
+        setTodos(Array.isArray(remoteTodos) ? deduplicateTasks(remoteTodos) : []);
       },
       (err) => {
         if (err?.code === 'permission-denied') {
@@ -259,27 +242,24 @@ export default function App({ initialAuthSession = null }) {
     safeSetStorage(ACTIVE_PROFILE_KEY, activeProfile.id);
   }, [profiles, activeProfile]);
 
-  // Sync todos to profile-specific localStorage key with error/quota detection
+  // Sync todos strictly to the current user + profile key (never writes when logged out)
   useEffect(() => {
-    const storageKey = `taskflow_todos_${activeProfile.id}`;
+    const storageKey = getUserTodosStorageKey(authSession, activeProfile.id);
+    if (!storageKey) return;
     const result = safeSetStorage(storageKey, todos);
     if (!result.success && result.isQuota) {
       setToast({
         message: 'Storage full! Please export tasks to free up browser storage.',
       });
     }
-  }, [todos, activeProfile]);
+  }, [todos, authSession, activeProfile.id]);
 
-  // Handle switching profiles (loads that profile's tasks with deduplication)
+  // Handle switching profiles (loads ONLY this user's tasks for that profile; empty by default)
   const handleSelectProfile = (profile) => {
     setActiveProfile(profile);
-    const storageKey = `taskflow_todos_${profile.id}`;
-    const saved = safeGetStorage(storageKey, null);
-    if (Array.isArray(saved)) {
-      setTodos(deduplicateTasks(saved));
-    } else {
-      setTodos(deduplicateTasks(INITIAL_TODOS));
-    }
+    const storageKey = getUserTodosStorageKey(authSession, profile.id);
+    const saved = storageKey ? safeGetStorage(storageKey, null) : null;
+    setTodos(Array.isArray(saved) ? deduplicateTasks(saved) : []);
     setToast({
       message: `Switched to ${profile.name}`,
     });
@@ -306,13 +286,9 @@ export default function App({ initialAuthSession = null }) {
     setAuthSession(session);
     setActiveProfile(targetProfile);
 
-    const storageKey = `taskflow_todos_${targetProfile.id}`;
-    const saved = safeGetStorage(storageKey, null);
-    if (Array.isArray(saved)) {
-      setTodos(deduplicateTasks(saved));
-    } else {
-      setTodos(deduplicateTasks(INITIAL_TODOS));
-    }
+    const storageKey = getUserTodosStorageKey(session, targetProfile.id);
+    const saved = storageKey ? safeGetStorage(storageKey, null) : null;
+    setTodos(Array.isArray(saved) ? deduplicateTasks(saved) : []);
 
     setToast({
       message: `Welcome, ${session.name}!`,
@@ -330,7 +306,10 @@ export default function App({ initialAuthSession = null }) {
     }
     localStorage.removeItem(AUTH_SESSION_KEY);
     setAuthSession(null);
+    setTodos([]);
+    undoStackRef.current = null;
     setIsAccountModalOpen(false);
+    setIsMobileNavOpen(false);
     setToast({
       message: 'Logged out successfully',
     });

@@ -171,20 +171,57 @@ describe('TaskFlow Dashboard Workflows (Authenticated Session)', () => {
     const user = userEvent.setup();
     render(<App />);
 
+    // Add a task first since new users start with an empty list
+    const input = screen.getByPlaceholderText(/What needs to be done/i);
+    await user.type(input, 'Kanban Isolation Task');
+    await user.click(screen.getByRole('button', { name: /Add Task/i }));
+
     // Switch to Kanban view
     const kanbanNavBtns = screen.getAllByRole('button', { name: /Kanban/i });
     await user.click(kanbanNavBtns[0]);
 
     // Should see column headers
-    expect(screen.getByRole('heading', { name: /To Do/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /In Progress/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Completed/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^To Do$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^In Progress$/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Completed$/i })).toBeInTheDocument();
 
     // Verify task titles only appear once across Kanban columns
     const taskCards = screen.getAllByRole('article');
     const titles = taskCards.map((c) => c.querySelector('.kanban-card-title')?.textContent).filter(Boolean);
     const uniqueTitles = new Set(titles);
     expect(titles.length).toBe(uniqueTitles.size);
+    expect(uniqueTitles.has('Kanban Isolation Task')).toBe(true);
+  });
+
+  it('starts empty for a new user and strictly isolates tasks per user ID', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // User A starts with empty list
+    expect(screen.getByText(/You're all caught up/i)).toBeInTheDocument();
+
+    // User A adds a private task
+    const input = screen.getByPlaceholderText(/What needs to be done/i);
+    await user.type(input, 'User A Private Task');
+    await user.click(screen.getByRole('button', { name: /Add Task/i }));
+    expect(screen.getByText('User A Private Task')).toBeInTheDocument();
+
+    // Log out User A
+    await user.click(screen.getByRole('button', { name: /Log out/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /^LOGIN$/i })).toBeInTheDocument();
+    });
+
+    // Log in as User B (different Google account)
+    await user.click(screen.getByRole('button', { name: /Continue with Google/i }));
+    await user.click(screen.getByText('jack8654920j@gmail.com'));
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/What needs to be done/i)).toBeInTheDocument();
+    });
+
+    // User B must NOT see User A's task and must start empty
+    expect(screen.queryByText('User A Private Task')).not.toBeInTheDocument();
+    expect(screen.getByText(/You're all caught up/i)).toBeInTheDocument();
   });
 
   it('switches views to Calendar and Analytics smoothly', async () => {
