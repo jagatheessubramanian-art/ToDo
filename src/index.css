@@ -8074,7 +8074,7 @@ html.dark .auth-switch-btn {
   text-decoration: underline;
 }
 
-/* Mobile Responsive Layout (<= 760px) */
+/* Mobile Responsive Layout (<= 760px) with Smooth Diagonal Curtain Sweep */
 @media (max-width: 760px) {
   .auth-border-shell {
     max-width: 420px;
@@ -8082,10 +8082,33 @@ html.dark .auth-switch-btn {
 
   .auth-card {
     height: auto;
-    min-height: 460px;
+    min-height: 500px;
+    overflow: hidden;
   }
 
-  .curved-shape,
+  /* Keep diagonal sweeping curtain active on mobile! */
+  .curved-shape {
+    display: block;
+    position: absolute;
+    left: -25%;
+    right: auto;
+    top: -20%;
+    width: 150%;
+    height: 140%;
+    border-top: 2px solid #c4b5fd;
+    border-bottom: 2px solid #c4b5fd;
+    transform-origin: center;
+    transform: translateX(120%) skewX(-18deg);
+    transition: transform 0.78s var(--auth-ease);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .auth-card.active .curved-shape {
+    transform: translateX(-120%) skewX(-18deg);
+    transition-delay: 0s;
+  }
+
   .curved-shape2,
   .auth-info-content {
     display: none;
@@ -8099,6 +8122,7 @@ html.dark .auth-switch-btn {
     min-height: 40px;
     width: 40px;
     height: 40px;
+    z-index: 10;
   }
 
   html.dark .auth-theme-toggle-btn {
@@ -8110,25 +8134,46 @@ html.dark .auth-switch-btn {
   .auth-form-box {
     width: 100%;
     padding: 28px 22px 24px !important;
-    transition-delay: 0s !important;
+    transition:
+      opacity 0.34s ease 0.22s,
+      transform 0.45s var(--auth-ease) 0.22s;
   }
 
   .auth-form-box.login {
     position: relative;
     height: auto;
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
   }
 
-  .auth-card.active .auth-form-box.login,
+  .auth-card.active .auth-form-box.login {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateX(-28px);
+    pointer-events: none;
+    transition: opacity 0.22s ease 0s, transform 0.32s var(--auth-ease) 0s;
+  }
+
   .auth-form-box.register {
     position: absolute;
     inset: 0;
-    visibility: hidden;
+    opacity: 0;
+    transform: translateX(28px);
+    pointer-events: none;
+    transition: opacity 0.22s ease 0s, transform 0.32s var(--auth-ease) 0s;
   }
 
   .auth-card.active .auth-form-box.register {
     position: relative;
     height: auto;
-    visibility: visible;
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    transition:
+      opacity 0.34s ease 0.22s,
+      transform 0.45s var(--auth-ease) 0.22s;
   }
 
   .auth-eye-btn {
