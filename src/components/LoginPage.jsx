@@ -81,12 +81,14 @@ export default function LoginPage({
   const [infoMessage, setInfoMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [authStage, setAuthStage] = useState('idle'); // 'idle' | 'email-loading' | 'google-loading' | 'success'
+  const [isGoogleFlow, setIsGoogleFlow] = useState(false);
 
   const isMobileViewport = () =>
     typeof window !== 'undefined' && window.innerWidth <= 760;
 
-  const completeLoginWithMobileAnimation = (payload) => {
-    if (!isTestEnv && isMobileViewport()) {
+  const completeLoginWithAnimation = (payload, fromGoogle = false) => {
+    if (!isTestEnv && (fromGoogle || isMobileViewport())) {
+      setIsGoogleFlow(fromGoogle);
       setAuthStage('success');
       setTimeout(() => {
         onLogin(payload);
@@ -220,6 +222,7 @@ export default function LoginPage({
     }
 
     setIsLoading(true);
+    setIsGoogleFlow(false);
     setAuthStage('email-loading');
     try {
       let userCredential;
@@ -237,14 +240,14 @@ export default function LoginPage({
       }
 
       const user = userCredential.user;
-      completeLoginWithMobileAnimation({
+      completeLoginWithAnimation({
         uid: user.uid,
         email: user.email || trimmedEmail,
         name: user.displayName || displayName,
         photoURL: user.photoURL || null,
         profileId: availableProfiles[0]?.id || 'personal',
         rememberMe,
-      });
+      }, false);
     } catch (err) {
       setAuthStage('idle');
       setErrorMessage(formatFirebaseError(err));
@@ -263,18 +266,19 @@ export default function LoginPage({
     }
 
     setIsLoading(true);
+    setIsGoogleFlow(true);
     setAuthStage('google-loading');
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
-      completeLoginWithMobileAnimation({
+      completeLoginWithAnimation({
         uid: user.uid,
         email: user.email,
         name: user.displayName || user.email?.split('@')[0] || 'User',
         photoURL: user.photoURL || null,
         profileId: availableProfiles[0]?.id || 'personal',
         rememberMe: true,
-      });
+      }, true);
     } catch (err) {
       setAuthStage('idle');
       if (err?.code === 'auth/popup-blocked') {
@@ -352,9 +356,13 @@ export default function LoginPage({
       {/* Animated Border Shell (matches reference code) */}
       <div className="auth-border-shell">
         <main className={`auth-card ${isRegister ? 'active' : ''}`} id="authCard">
-          {/* Mobile-only AURA-style Auth Loading / Success Overlay */}
+          {/* Auth Loading / Success Overlay (Google runs on all devices; email spinner mobile-only) */}
           {authStage !== 'idle' && (
-            <div className={`mobile-auth-stage stage-${authStage}`} aria-live="polite" role="status">
+            <div
+              className={`mobile-auth-stage stage-${authStage} ${isGoogleFlow ? 'is-google-flow' : ''}`}
+              aria-live="polite"
+              role="status"
+            >
               {authStage === 'email-loading' && (
                 <div className="mobile-auth-spinner-wrap">
                   <div className="mobile-auth-ripple" aria-hidden="true" />
