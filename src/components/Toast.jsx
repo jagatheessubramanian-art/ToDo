@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CheckCircle2, Info, AlertTriangle, XCircle, X } from 'lucide-react';
+import { CheckCircle2, Info, AlertTriangle, XCircle, X, RotateCcw } from 'lucide-react';
 
 export default function Toast({ toast, onDismiss, onUndo }) {
   useEffect(() => {
@@ -82,7 +82,8 @@ export default function Toast({ toast, onDismiss, onUndo }) {
               className="pro-toast-undo-btn"
               onClick={onUndo}
             >
-              Undo
+              <RotateCcw size={12} strokeWidth={2.6} aria-hidden="true" />
+              <span>Undo</span>
             </button>
           )}
           <button

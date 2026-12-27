@@ -7546,39 +7546,44 @@ html:not(.dark) .pro-edit-select option {
 /* ==========================================================================
    Toast Undo Button Pill Styling (Dark & Light Mode)
    ========================================================================== */
-.pro-toast-undo-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px 13px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
-  color: #ffffff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.4);
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
+.pro-toast-container .pro-toast-card button.pro-toast-undo-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 6px 13px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%) !important;
+  color: #ffffff !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 3px 12px rgba(99, 102, 241, 0.48) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+  line-height: 1 !important;
   transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
 
-.pro-toast-undo-btn:hover {
-  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
-  color: #ffffff;
+.pro-toast-container .pro-toast-card button.pro-toast-undo-btn:hover {
+  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%) !important;
+  color: #ffffff !important;
   transform: translateY(-1px);
-  box-shadow: 0 5px 14px rgba(99, 102, 241, 0.55);
+  box-shadow: 0 5px 16px rgba(99, 102, 241, 0.6) !important;
 }
 
-.pro-toast-undo-btn:active {
+.pro-toast-container .pro-toast-card button.pro-toast-undo-btn:active {
   transform: translateY(0) scale(0.96);
 }
 
 @media (max-width: 880px) {
-  .pro-toast-undo-btn {
-    padding: 5px 11px;
-    font-size: 0.72rem;
+  .pro-toast-container {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .pro-toast-container .pro-toast-card button.pro-toast-undo-btn {
+    padding: 6px 11px !important;
+    font-size: 0.72rem !important;
   }
 }
