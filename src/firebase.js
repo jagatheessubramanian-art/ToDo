@@ -25,13 +25,24 @@ const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-// Initialize Analytics only in supported browser environments (avoids errors in jsdom/SSR/tests)
+// Initialize Analytics only in supported production browser environments
+// (avoids noisy aborted network requests in tests, SSR, local dev, or ad-blocked clients)
 let analytics = null;
-if (typeof window !== 'undefined') {
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname === '0.0.0.0');
+
+if (typeof window !== 'undefined' && !isLocalHost && import.meta.env?.PROD) {
   isSupported()
     .then((supported) => {
       if (supported) {
-        analytics = getAnalytics(app);
+        try {
+          analytics = getAnalytics(app);
+        } catch {
+          // Ignore blocked or unavailable analytics initialization
+        }
       }
     })
     .catch(() => {

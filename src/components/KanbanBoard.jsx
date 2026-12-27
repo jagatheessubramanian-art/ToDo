@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Plus,
   CheckCircle2,
@@ -51,6 +51,37 @@ export default function KanbanBoard({
   const [stagedCategory, setStagedCategory] = useState('all');
   const [stagedPriority, setStagedPriority] = useState('all');
   const [showAppliedToast, setShowAppliedToast] = useState(false);
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsCategoryDropdownOpen(false);
+        setIsPriorityDropdownOpen(false);
+        setActiveMenuTaskId(null);
+      }
+    };
+    const handleClickOutside = () => {
+      setIsCategoryDropdownOpen(false);
+      setIsPriorityDropdownOpen(false);
+      setActiveMenuTaskId(null);
+    };
+    if (isCategoryDropdownOpen || isPriorityDropdownOpen || activeMenuTaskId) {
+      window.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('click', handleClickOutside);
+      return () => {
+        window.removeEventListener('keydown', handleKeyDown);
+        window.removeEventListener('click', handleClickOutside);
+      };
+    }
+    return undefined;
+  }, [isCategoryDropdownOpen, isPriorityDropdownOpen, activeMenuTaskId]);
 
   const handleApplyFilters = () => {
     setCategoryFilter(stagedCategory);
@@ -58,7 +89,8 @@ export default function KanbanBoard({
     setIsCategoryDropdownOpen(false);
     setIsPriorityDropdownOpen(false);
     setShowAppliedToast(true);
-    setTimeout(() => setShowAppliedToast(false), 3000);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setShowAppliedToast(false), 3000);
   };
 
   const handleQuickAdd = (colId) => {
@@ -181,7 +213,9 @@ export default function KanbanBoard({
           <button
             type="button"
             className={`kanban-dropdown-trigger ${isCategoryDropdownOpen ? 'active' : ''}`}
-            onClick={() => {
+            aria-expanded={isCategoryDropdownOpen}
+            onClick={(e) => {
+              e.stopPropagation();
               setIsCategoryDropdownOpen((prev) => !prev);
               setIsPriorityDropdownOpen(false);
             }}
@@ -233,7 +267,9 @@ export default function KanbanBoard({
           <button
             type="button"
             className={`kanban-dropdown-trigger ${isPriorityDropdownOpen ? 'active' : ''}`}
-            onClick={() => {
+            aria-expanded={isPriorityDropdownOpen}
+            onClick={(e) => {
+              e.stopPropagation();
               setIsPriorityDropdownOpen((prev) => !prev);
               setIsCategoryDropdownOpen(false);
             }}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, ChevronDown, CheckCircle2, Clock, BarChart3, ClipboardList } from 'lucide-react';
+import { Search, ChevronDown, CheckCircle2, Clock, BarChart3, ClipboardList, Menu } from 'lucide-react';
 import { NotificationBell, NotificationDropdown } from './Notifications';
 
 function getTimeBasedGreeting() {
@@ -22,6 +22,7 @@ export default function TopBar({
   onSearchChange,
   counts,
   onOpenAccountModal,
+  onOpenMobileNav,
   notifications = [],
   isNotifOpen,
   onToggleNotif,
@@ -47,11 +48,23 @@ export default function TopBar({
     <div className="pro-topbar-section">
       {/* Header Greeting & Search Row */}
       <div className="pro-greeting-row">
-        <div className="greeting-text-wrap">
-          <h1 className="greeting-heading">
-            {greeting}, {userName}! <span className="greeting-wave" role="img" aria-label="wave">👋</span>
-          </h1>
-          <p className="greeting-subheading">Stay productive and make it count today.</p>
+        <div className="greeting-left-group">
+          {onOpenMobileNav && (
+            <button
+              type="button"
+              className="pro-mobile-menu-btn"
+              onClick={onOpenMobileNav}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={22} aria-hidden="true" />
+            </button>
+          )}
+          <div className="greeting-text-wrap">
+            <h1 className="greeting-heading">
+              {greeting}, {userName}! <span className="greeting-wave" role="img" aria-label="wave">👋</span>
+            </h1>
+            <p className="greeting-subheading">Stay productive and make it count today.</p>
+          </div>
         </div>
 
         <div className="topbar-right-controls">

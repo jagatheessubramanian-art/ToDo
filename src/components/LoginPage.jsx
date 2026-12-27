@@ -300,10 +300,12 @@ export default function LoginPage({
 
   return (
     <div className="login-dual-screen">
-      {/* Decorative Pastel Background Blobs */}
-      <div className="login-bg-shape shape-top-left" aria-hidden="true" />
-      <div className="login-bg-shape shape-top-right" aria-hidden="true" />
-      <div className="login-bg-shape shape-bottom-left" aria-hidden="true" />
+      {/* Decorative Pastel Background Blobs (clipped to viewport) */}
+      <div className="login-bg-layer" aria-hidden="true">
+        <div className="login-bg-shape shape-top-left" />
+        <div className="login-bg-shape shape-top-right" />
+        <div className="login-bg-shape shape-bottom-left" />
+      </div>
 
       {/* Main Dual-Column Authentication Card */}
       <main className="login-split-card">
@@ -317,10 +319,10 @@ export default function LoginPage({
             <span className="hero-brand-name">TaskFlow</span>
           </div>
 
-          {/* Heading */}
-          <h2 className="hero-tagline">
+          {/* Tagline (uses <p> so <h1> in form panel is first heading in DOM order) */}
+          <p className="hero-tagline">
             Plan. Track. <span className="tagline-highlight">Achieve.</span>
-          </h2>
+          </p>
 
           {/* Description */}
           <p className="hero-description">
@@ -330,13 +332,14 @@ export default function LoginPage({
           {/* 3D-Styled Illustration Area: Clipboard + Alarm Clock + Potted Plant */}
           <div className="hero-illustration-stage">
             {/* Ambient Purple Backdrop Curves */}
-            <div className="hero-backdrop-glow" />
+            <div className="hero-backdrop-glow" aria-hidden="true" />
 
             <svg
               className="hero-3d-svg"
               viewBox="0 0 340 240"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
             >
               <defs>
                 <linearGradient id="plantPotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -534,15 +537,7 @@ export default function LoginPage({
 
           {/* Success / Info Alert */}
           {infoMessage && (
-            <div
-              className="clean-error-alert"
-              role="status"
-              style={{
-                background: 'rgba(16, 185, 129, 0.12)',
-                borderColor: 'rgba(16, 185, 129, 0.35)',
-                color: '#059669',
-              }}
-            >
+            <div className="clean-info-alert" role="status" aria-live="polite">
               <span>{infoMessage}</span>
             </div>
           )}
@@ -551,60 +546,73 @@ export default function LoginPage({
           <form className="clean-auth-form" onSubmit={handleSubmit} noValidate>
             {/* Full Name Field (Sign Up Only) */}
             {mode === 'signup' && (
-              <div className="clean-input-box">
-                <User size={18} className="clean-input-icon" />
-                <input
-                  id="signup-name-input"
-                  type="text"
-                  placeholder="Full Name"
-                  aria-label="Full Name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="clean-text-input"
-                  required
-                />
+              <div className="clean-field-group">
+                <label htmlFor="signup-name-input" className="clean-field-label">
+                  Full Name
+                </label>
+                <div className="clean-input-box">
+                  <User size={18} className="clean-input-icon" aria-hidden="true" />
+                  <input
+                    id="signup-name-input"
+                    type="text"
+                    placeholder="Alex Johnson"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="clean-text-input"
+                    autoComplete="name"
+                    required
+                  />
+                </div>
               </div>
             )}
 
             {/* Email Address Field */}
-            <div className="clean-input-box">
-              <Mail size={18} className="clean-input-icon" />
-              <input
-                id="login-email-input"
-                type="email"
-                placeholder="Email Address"
-                aria-label="Email Address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="clean-text-input"
-                autoComplete="email"
-                required
-              />
+            <div className="clean-field-group">
+              <label htmlFor="login-email-input" className="clean-field-label">
+                Email Address
+              </label>
+              <div className="clean-input-box">
+                <Mail size={18} className="clean-input-icon" aria-hidden="true" />
+                <input
+                  id="login-email-input"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="clean-text-input"
+                  autoComplete="email"
+                  required
+                />
+              </div>
             </div>
 
             {/* Password Field */}
-            <div className="clean-input-box">
-              <Lock size={18} className="clean-input-icon" />
-              <input
-                id="login-password-input"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
-                aria-label="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="clean-text-input"
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                required
-              />
-              <button
-                type="button"
-                className="clean-eye-btn"
-                onClick={() => setShowPassword((prev) => !prev)}
-                title={showPassword ? 'Hide password' : 'Show password'}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+            <div className="clean-field-group">
+              <label htmlFor="login-password-input" className="clean-field-label">
+                Password
+              </label>
+              <div className="clean-input-box">
+                <Lock size={18} className="clean-input-icon" aria-hidden="true" />
+                <input
+                  id="login-password-input"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="clean-text-input"
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  required
+                />
+                <button
+                  type="button"
+                  className="clean-eye-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
 
             {/* Remember Me & Forgot Password Row */}

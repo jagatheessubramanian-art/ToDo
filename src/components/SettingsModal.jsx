@@ -134,29 +134,35 @@ export default function SettingsModal({
         </div>
 
         {/* Tab Switcher */}
-        <div className="settings-tab-nav">
+        <div className="settings-tab-nav" role="tablist" aria-label="Settings sections">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'features'}
             className={`settings-tab-btn ${activeTab === 'features' ? 'active' : ''}`}
             onClick={() => setActiveTab('features')}
           >
-            <Sparkles size={16} />
+            <Sparkles size={16} aria-hidden="true" />
             <span>Features Overview</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'preferences'}
             className={`settings-tab-btn ${activeTab === 'preferences' ? 'active' : ''}`}
             onClick={() => setActiveTab('preferences')}
           >
-            <Sliders size={16} />
+            <Sliders size={16} aria-hidden="true" />
             <span>Preferences</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'data'}
             className={`settings-tab-btn ${activeTab === 'data' ? 'active' : ''}`}
             onClick={() => setActiveTab('data')}
           >
-            <Database size={16} />
+            <Database size={16} aria-hidden="true" />
             <span>Data & Backup</span>
           </button>
         </div>

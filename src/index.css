@@ -6006,3 +6006,663 @@ html:not(.dark) .settings-tab-btn.active {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.08);
 }
+
+
+/* ==========================================================================
+   Audit Fixes & Polish Pass (Dark/Light Parity, Responsive, A11y, Scrollbars)
+   ========================================================================== */
+
+/* 1. Native Color Scheme & Root Overflow Clip */
+html.dark {
+  color-scheme: dark;
+  --text-secondary: #b0bed1;
+  --text-muted: #94a3b8;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Global accessible keyboard focus indicator */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+
+/* 2. Login Page Scrollbar, Clipping, Labels & Alerts */
+.login-dual-screen {
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.login-bg-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.clean-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clean-field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+  letter-spacing: 0.01em;
+}
+
+html.dark .clean-field-label {
+  color: #cbd5e1;
+}
+
+.clean-info-alert {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #065f46;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+html.dark .clean-info-alert {
+  color: #6ee7b7;
+}
+
+.clean-submit-btn {
+  margin-bottom: 12px;
+}
+
+/* Light-mode secondary contrast polish (WCAG AA >= 4.5:1) */
+.clean-text-input::placeholder {
+  color: #64748b;
+}
+
+.clean-input-icon,
+.clean-eye-btn {
+  color: #64748b;
+}
+
+.divider-text {
+  color: #64748b;
+}
+
+/* Dark-mode secondary contrast polish (WCAG AA >= 4.5:1) */
+html.dark .form-theme-toggle-btn {
+  color: #fde68a;
+}
+
+html.dark .clean-text-input::placeholder {
+  color: #94a3b8;
+}
+
+html.dark .clean-input-icon {
+  color: #94a3b8;
+}
+
+html.dark .clean-eye-btn {
+  color: #cbd5e1;
+}
+
+html.dark .clean-checkbox-text {
+  color: #cbd5e1;
+}
+
+html.dark .divider-text {
+  color: #94a3b8;
+}
+
+html.dark .welcome-subtext,
+html.dark .clean-toggle-mode-row {
+  color: #b0bed1;
+}
+
+/* Long text safety */
+.task-title-text,
+.kanban-card-title,
+.kanban-card-desc,
+.detail-task-title,
+.notif-full-title,
+.notif-full-desc {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* 3. Mobile Navigation Drawer (<= 880px) */
+.greeting-left-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pro-mobile-menu-btn,
+.sidebar-mobile-close-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-glass-bright);
+  flex-shrink: 0;
+}
+
+html:not(.dark) .pro-mobile-menu-btn,
+html:not(.dark) .sidebar-mobile-close-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.pro-mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 18, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1400;
+}
+
+@media (max-width: 880px) {
+  .pro-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .pro-sidebar.is-mobile-open {
+    display: flex;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: min(300px, calc(100vw - 24px));
+    z-index: 1450;
+    overflow-y: auto;
+    animation: editModalFadeIn 0.2s ease;
+  }
+
+  .pro-sidebar.is-mobile-open .sidebar-mobile-close-btn {
+    display: inline-flex;
+    margin-left: auto;
+  }
+}
+
+/* 4. Touch Tap Targets (>= 44x44px) on Mobile & Tablet */
+@media (max-width: 1024px) {
+  .form-theme-toggle-btn,
+  .clean-eye-btn,
+  .pro-action-btn,
+  .pro-sort-icon-btn,
+  .kanban-add-card-btn,
+  .calendar-nav-arrow,
+  .notif-delete-btn,
+  .notif-item-delete-btn,
+  .notif-close-mini,
+  .pro-edit-close-btn,
+  .pro-confirm-close-btn,
+  .pro-account-close-btn,
+  .pro-settings-close-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .clean-forgot-btn,
+  .clean-demo-link,
+  .mode-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+  }
+
+  .clean-demo-link {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+
+/* 5. Narrow Mobile Login Refinement (<= 380px) */
+@media (max-width: 380px) {
+  .login-dual-screen {
+    padding: 12px 10px;
+    align-items: center;
+  }
+
+  .login-split-card {
+    border-radius: 20px;
+  }
+
+  .login-form-panel {
+    padding: 20px 16px;
+  }
+
+  .form-panel-top-bar {
+    margin-bottom: 2px;
+  }
+
+  .form-panel-header {
+    margin-bottom: 16px;
+  }
+
+  .welcome-heading {
+    font-size: clamp(1.32rem, 6vw, 1.55rem);
+    white-space: nowrap;
+    gap: 6px;
+  }
+
+  .welcome-subtext {
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  .clean-auth-form {
+    gap: 10px;
+  }
+
+  .clean-text-input {
+    padding: 10px 0;
+    font-size: 0.92rem;
+  }
+
+  .clean-options-row {
+    gap: 6px;
+    flex-wrap: nowrap;
+    font-size: 0.8rem;
+  }
+
+  .clean-checkbox-label,
+  .clean-forgot-btn {
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+
+  .clean-forgot-btn {
+    padding: 0 4px;
+  }
+
+  .clean-submit-btn {
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    margin-top: 2px;
+    margin-bottom: 6px;
+  }
+
+  .clean-demo-link {
+    font-size: 0.78rem;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+
+  .clean-divider-row {
+    margin: 6px 0;
+  }
+
+  .clean-google-btn {
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  .clean-toggle-mode-row {
+    margin-top: 6px;
+    font-size: 0.82rem;
+  }
+}
+
+/* 6. Authenticated App Responsive Breakpoints */
+@media (max-width: 1199px) {
+  .kanban-columns-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .kanban-columns-grid {
+    grid-template-columns: 1fr;
+  }
+  .kanban-column-card {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .pro-center-column {
+    padding: 16px 14px;
+  }
+
+  .topbar-right-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pro-search-bar {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+
+  .weekday-full {
+    display: none;
+  }
+
+  .weekday-short {
+    display: inline;
+  }
+
+  .calendar-grid-card {
+    padding: 10px;
+  }
+
+  .calendar-days-matrix {
+    gap: 4px;
+  }
+
+  .calendar-day-cell {
+    min-height: 46px;
+    padding: 4px;
+  }
+
+  .cal-chips-desktop {
+    display: none;
+  }
+
+  .cal-dots-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+  }
+
+  .cal-mobile-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .cal-mobile-dot-more {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+  }
+}
+
+@media (max-width: 520px) {
+  .pro-notif-dropdown {
+    position: fixed;
+    top: 76px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .pro-toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .pro-toast-card {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .composer-inner-capsule {
+    flex-wrap: wrap;
+    border-radius: 20px;
+    padding: 8px;
+  }
+
+  .composer-add-pill-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pro-metrics-grid {
+    gap: 10px;
+  }
+
+  .pro-metric-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .pro-task-row-card {
+    padding: 12px 14px;
+  }
+
+  .task-row-content {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+/* 7. Light Mode Theme Parity Fixes (RightWidget, Modals, Notifications, Toast) */
+html:not(.dark) .pro-robot-card,
+html:not(.dark) .pro-quick-stats-card,
+html:not(.dark) .sidebar-quote-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 8px 24px rgba(148, 163, 184, 0.12);
+}
+
+html:not(.dark) .robot-title,
+html:not(.dark) .quick-stats-title,
+html:not(.dark) .donut-percentage,
+html:not(.dark) .legend-num,
+html:not(.dark) .quote-text {
+  color: #0f172a;
+}
+
+html:not(.dark) .robot-subtitle,
+html:not(.dark) .donut-legend-item {
+  color: #475569;
+}
+
+html:not(.dark) .pro-edit-modal-dialog,
+html:not(.dark) .pro-account-modal,
+html:not(.dark) .pro-notif-dropdown,
+html:not(.dark) .pro-toast-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 20px 60px rgba(148, 163, 184, 0.25) !important;
+}
+
+html:not(.dark) .pro-edit-title,
+html:not(.dark) .pro-account-title,
+html:not(.dark) .profile-title-text,
+html:not(.dark) .notif-header-heading,
+html:not(.dark) .notif-title,
+html:not(.dark) .pro-toast-title,
+html:not(.dark) .new-workspace-form-title {
+  color: #0f172a;
+}
+
+html:not(.dark) .pro-edit-label,
+html:not(.dark) .pro-account-subtitle,
+html:not(.dark) .profile-role-text,
+html:not(.dark) .notif-submessage,
+html:not(.dark) .pro-toast-desc {
+  color: #475569;
+}
+
+html:not(.dark) .pro-edit-input,
+html:not(.dark) .pro-edit-textarea,
+html:not(.dark) .pro-edit-select,
+html:not(.dark) .pro-profile-card,
+html:not(.dark) .pro-new-workspace-form,
+html:not(.dark) .notif-dropdown-item,
+html:not(.dark) .notif-empty-state {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+html:not(.dark) .pro-edit-cancel-btn {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+html:not(.dark) .pro-edit-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* 8. ImportModal Styles */
+.import-modal {
+  max-width: 520px;
+}
+
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-header-icon {
+  color: #818cf8;
+}
+
+.import-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.import-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.import-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .import-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.import-stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-glass);
+}
+
+.import-stat-number {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-white);
+}
+
+.import-stat-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.import-strategy-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-strategy-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+}
+
+.import-strategy-card.active {
+  border-color: #6366f1;
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.strategy-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.strategy-card-content strong {
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.import-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+
+.import-alert.error {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.import-alert.warning {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+/* 9. Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

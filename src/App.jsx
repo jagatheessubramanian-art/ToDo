@@ -22,11 +22,9 @@ import EditTodoModal from './components/EditTodoModal';
 import UserAccountModal from './components/UserAccountModal';
 import SettingsModal from './components/SettingsModal';
 import ConfirmModal from './components/ConfirmModal';
-import RemindersBanner from './components/RemindersBanner';
 import Toast from './components/Toast';
 import ImportModal from './components/ImportModal';
 import LoginPage from './components/LoginPage';
-import { ListTodo, Columns, CalendarDays, BarChart3 } from 'lucide-react';
 import { INITIAL_TODOS, DEFAULT_PROFILES } from './constants';
 import {
   generateId,
@@ -91,6 +89,7 @@ export default function App({ initialAuthSession = null }) {
   const [currentView, setCurrentView] = useState('list');
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Todos state per active profile with safe fallback and deduplication
   const [todos, setTodos] = useState(() => {
@@ -138,7 +137,42 @@ export default function App({ initialAuthSession = null }) {
   const [toast, setToast] = useState(null);
   const undoStackRef = useRef(null);
   const todosRef = useRef(todos);
+  const activeProfileIdRef = useRef(activeProfile.id);
   const firestoreSeededRef = useRef(new Set());
+
+  useEffect(() => {
+    activeProfileIdRef.current = activeProfile.id;
+  }, [activeProfile.id]);
+
+  // Lock background scroll when any modal or mobile drawer is open
+  const anyOverlayOpen =
+    isMobileNavOpen ||
+    isEditModalOpen ||
+    isAccountModalOpen ||
+    isSettingsModalOpen ||
+    importModalData.isOpen ||
+    confirmModal.isOpen;
+
+  useEffect(() => {
+    if (!anyOverlayOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [anyOverlayOpen]);
+
+  // Close mobile nav drawer & notif dropdown on Escape
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (isMobileNavOpen) setIsMobileNavOpen(false);
+        if (isNotifDropdownOpen) setIsNotifDropdownOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileNavOpen, isNotifDropdownOpen]);
 
   const isTestEnv =
     (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') ||
@@ -161,7 +195,7 @@ export default function App({ initialAuthSession = null }) {
             firebaseUser.displayName ||
             (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'User'),
           photoURL: firebaseUser.photoURL || null,
-          workspaceId: activeProfile.id,
+          workspaceId: activeProfileIdRef.current,
           loginAt: new Date().toISOString(),
         };
         safeSetStorage(AUTH_SESSION_KEY, session);
@@ -728,6 +762,15 @@ export default function App({ initialAuthSession = null }) {
       {/* Background Mountain Horizon & Gradient Glows */}
       <div className="pro-scenic-backdrop" aria-hidden="true" />
 
+      {/* Mobile Navigation Backdrop */}
+      {isMobileNavOpen && (
+        <div
+          className="pro-mobile-nav-backdrop"
+          onClick={() => setIsMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Main 3-Column Glass Layout Container */}
       <div className="pro-main-container">
         {/* LEFT COLUMN: Sidebar Navigation */}
@@ -739,6 +782,8 @@ export default function App({ initialAuthSession = null }) {
           counts={counts}
           isDarkMode={isDarkMode}
           onToggleTheme={toggleTheme}
+          isMobileOpen={isMobileNavOpen}
+          onCloseMobile={() => setIsMobileNavOpen(false)}
           onOpenSettings={() => setIsSettingsModalOpen(true)}
           onLogout={handleRequestLogout}
           onOpenAbout={() =>
@@ -762,6 +807,7 @@ export default function App({ initialAuthSession = null }) {
             onSearchChange={setSearchQuery}
             counts={counts}
             onOpenAccountModal={() => setIsAccountModalOpen(true)}
+            onOpenMobileNav={() => setIsMobileNavOpen(true)}
             notifications={notifications}
             isNotifOpen={isNotifDropdownOpen}
             onToggleNotif={() => setIsNotifDropdownOpen((prev) => !prev)}

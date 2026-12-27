@@ -162,9 +162,10 @@ export default function EditTodoModal({ todo, isOpen, onClose, onSave }) {
 
           {/* Checklist Steps */}
           <div className="pro-edit-field">
-            <label className="pro-edit-label">Checklist Steps</label>
+            <label className="pro-edit-label" htmlFor="edit-subtask-input">Checklist Steps</label>
             <div className="pro-edit-subtask-row">
               <input
+                id="edit-subtask-input"
                 type="text"
                 placeholder="Add subtask step..."
                 value={newSubtask}
@@ -209,11 +210,12 @@ export default function EditTodoModal({ todo, isOpen, onClose, onSave }) {
           {/* Category & Priority Grid */}
           <div className="pro-edit-row-grid">
             <div className="pro-edit-field">
-              <label className="pro-edit-label">
-                <Tag size={13} className="label-icon" /> Category
+              <label className="pro-edit-label" htmlFor="edit-category">
+                <Tag size={13} className="label-icon" aria-hidden="true" /> Category
               </label>
               <div className="pro-edit-select-wrapper">
                 <select
+                  id="edit-category"
                   className="pro-edit-select"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -229,11 +231,12 @@ export default function EditTodoModal({ todo, isOpen, onClose, onSave }) {
             </div>
 
             <div className="pro-edit-field">
-              <label className="pro-edit-label">
-                <AlertCircle size={13} className="label-icon" /> Priority
+              <label className="pro-edit-label" htmlFor="edit-priority">
+                <AlertCircle size={13} className="label-icon" aria-hidden="true" /> Priority
               </label>
               <div className="pro-edit-select-wrapper">
                 <select
+                  id="edit-priority"
                   className="pro-edit-select"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
@@ -252,11 +255,12 @@ export default function EditTodoModal({ todo, isOpen, onClose, onSave }) {
           {/* State & Due Date Grid */}
           <div className="pro-edit-row-grid">
             <div className="pro-edit-field">
-              <label className="pro-edit-label">
-                <CheckCircle2 size={13} className="label-icon" /> State
+              <label className="pro-edit-label" htmlFor="edit-state">
+                <CheckCircle2 size={13} className="label-icon" aria-hidden="true" /> State
               </label>
               <div className="pro-edit-select-wrapper">
                 <select
+                  id="edit-state"
                   className="pro-edit-select"
                   value={status}
                   onChange={handleStatusChange}

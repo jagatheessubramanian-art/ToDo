@@ -6,7 +6,6 @@ import {
   ChevronDown,
   SlidersHorizontal,
   X,
-  Filter,
   Check,
 } from 'lucide-react';
 import { SORT_OPTIONS, CATEGORIES, PRIORITIES } from '../constants';
@@ -119,6 +118,7 @@ export default function TodoFilters({
             onClick={() => setIsFilterPanelOpen((prev) => !prev)}
             title="Filter by category and priority"
             aria-label="Toggle filter options"
+            aria-expanded={isFilterPanelOpen}
           >
             <SlidersHorizontal size={15} />
             {hasActiveFilters && <span className="pro-filter-active-dot" />}

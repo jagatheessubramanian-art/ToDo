@@ -159,8 +159,9 @@ export default function UserAccountModal({
               </div>
 
               <div className="pro-edit-field">
-                <label className="pro-edit-label">Workspace Name</label>
+                <label className="pro-edit-label" htmlFor="new-workspace-name">Workspace Name</label>
                 <input
+                  id="new-workspace-name"
                   type="text"
                   placeholder="e.g. Freelance Client Tasks"
                   value={newName}
@@ -172,8 +173,9 @@ export default function UserAccountModal({
               </div>
 
               <div className="pro-edit-field">
-                <label className="pro-edit-label">Role / Tagline</label>
+                <label className="pro-edit-label" htmlFor="new-workspace-role">Role / Tagline</label>
                 <input
+                  id="new-workspace-role"
                   type="text"
                   placeholder="e.g. Design & Development"
                   value={newRole}
