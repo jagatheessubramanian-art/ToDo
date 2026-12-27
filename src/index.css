@@ -8427,3 +8427,50 @@ html:not(.dark) .skeleton-block {
     background: #d6dcf2;
   }
 }
+
+
+/* Full-screen skeleton shimmer layout on laptop/desktop view only (>= 1024px).
+   Mobile & tablet views (< 1024px) remain unchanged. */
+@media (min-width: 1024px) {
+  .app-skeleton-overlay {
+    padding: 40px 48px;
+  }
+
+  .skeleton-ambient-glow {
+    width: min(1180px, 92vw);
+    height: min(760px, 86vh);
+    border-radius: 48px;
+  }
+
+  .skeleton-card-group {
+    width: 100%;
+    max-width: min(1160px, 92vw);
+    min-height: min(680px, 82vh);
+    justify-content: space-between;
+    gap: 28px;
+  }
+
+  .skeleton-avatar {
+    width: 76px;
+    height: 76px;
+  }
+
+  .skeleton-header-lines {
+    gap: 14px;
+  }
+
+  .skeleton-hero-rect {
+    flex: 1 1 auto;
+    min-height: 280px;
+    height: auto;
+    border-radius: 22px;
+  }
+
+  .skeleton-footer-lines {
+    gap: 16px;
+  }
+
+  .skeleton-line {
+    height: 22px;
+  }
+}
