@@ -9087,3 +9087,238 @@ html:not(.dark) .mobile-auth-stage.is-google-flow .mobile-success-label {
   0% { transform: scale(0.5); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
+
+
+/* ==========================================================================
+   Mobile-Only Soft 3D Frosted Glass Login Page (<= 760px)
+   Matches reference image visual design without altering any animations
+   or desktop/laptop layout (> 760px).
+   ========================================================================== */
+.mobile-login-emblem-wrap {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* Soft icy frosted backdrop (Light) + deep sculpted navy (Dark) */
+  .login-dual-screen {
+    padding: 20px 14px;
+    background:
+      radial-gradient(circle at 8% 8%, rgba(96, 165, 250, 0.28), transparent 34%),
+      radial-gradient(circle at 96% 28%, rgba(129, 140, 248, 0.26), transparent 30%),
+      radial-gradient(circle at 88% 96%, rgba(99, 102, 241, 0.2), transparent 34%),
+      linear-gradient(165deg, #0a1022 0%, #0f172e 55%, #0a1124 100%);
+  }
+
+  html:not(.dark) .login-dual-screen {
+    background:
+      radial-gradient(circle at 8% 8%, rgba(96, 165, 250, 0.24), transparent 34%),
+      radial-gradient(circle at 96% 28%, rgba(147, 197, 253, 0.34), transparent 28%),
+      radial-gradient(circle at 12% 94%, rgba(129, 140, 248, 0.22), transparent 32%),
+      linear-gradient(165deg, #f3f7ff 0%, #e8effe 55%, #eef3ff 100%);
+  }
+
+  /* Sculpted soft glass card container */
+  .auth-border-shell {
+    max-width: 390px;
+    border-radius: 30px;
+    padding: 1.5px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.22),
+      rgba(96, 165, 250, 0.14) 50%,
+      rgba(129, 140, 248, 0.26)
+    );
+    box-shadow: 0 26px 56px rgba(0, 0, 0, 0.48);
+  }
+
+  html:not(.dark) .auth-border-shell {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.95),
+      rgba(191, 219, 254, 0.65) 55%,
+      rgba(255, 255, 255, 0.85)
+    );
+    box-shadow:
+      0 22px 48px rgba(59, 130, 246, 0.14),
+      0 6px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  .auth-card {
+    border-radius: 28.5px;
+    min-height: 540px;
+    background: rgba(13, 19, 38, 0.88);
+  }
+
+  html:not(.dark) .auth-card {
+    background: rgba(240, 245, 255, 0.92);
+  }
+
+  /* Hide heavy angled banner on mobile to keep the clean floating emblem look */
+  .curved-shape {
+    opacity: 0.18;
+    height: 92px;
+    top: -58px;
+    border-bottom-color: rgba(147, 197, 253, 0.45);
+  }
+
+  /* Soft 3D squircle theme toggle in top-right */
+  .auth-theme-toggle-btn {
+    border-radius: 13px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    top: 16px !important;
+    right: 16px !important;
+    background: rgba(255, 255, 255, 0.09) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3) !important;
+    color: #fde68a !important;
+  }
+
+  html:not(.dark) .auth-theme-toggle-btn,
+  html:not(.dark) .auth-card.active .auth-theme-toggle-btn {
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    color: #1e293b !important;
+    box-shadow:
+      0 8px 18px rgba(59, 130, 246, 0.14),
+      inset 0 1px 0 #ffffff !important;
+  }
+
+  /* Floating 3D squircle emblem tile centered at top */
+  .mobile-login-emblem-wrap {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    top: 26px;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .mobile-login-emblem-tile {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, rgba(30, 41, 74, 0.95), rgba(15, 23, 42, 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  }
+
+  html:not(.dark) .mobile-login-emblem-tile {
+    background: linear-gradient(145deg, #ffffff 0%, #e6eeff 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 16px 32px rgba(59, 130, 246, 0.18),
+      -4px -4px 12px rgba(255, 255, 255, 0.9),
+      inset 0 1px 2px #ffffff;
+  }
+
+  /* Centered typography below floating emblem */
+  .auth-form-box {
+    padding: 112px 22px 24px !important;
+    text-align: center;
+  }
+
+  .auth-form-kicker {
+    justify-content: center;
+    width: 100%;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 2px;
+    color: #60a5fa;
+  }
+
+  html:not(.dark) .auth-form-kicker {
+    color: #2563eb;
+  }
+
+  .auth-form-title {
+    font-family: var(--font-sans);
+    font-size: 1.68rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .auth-form {
+    text-align: left;
+  }
+
+  /* Soft-glass rounded inputs matching reference */
+  .auth-input-box input {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
+  }
+
+  html:not(.dark) .auth-input-box input {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 6px 18px rgba(59, 130, 246, 0.09),
+      inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+  }
+
+  .auth-input-box input:focus,
+  .auth-input-box input:not(:placeholder-shown) {
+    border-color: #3b82f6;
+    box-shadow:
+      0 0 0 3px rgba(59, 130, 246, 0.2),
+      0 8px 20px rgba(37, 99, 235, 0.18);
+  }
+
+  /* Vibrant royal-blue -> indigo glossy pill button matching reference */
+  .auth-btn-submit {
+    border-radius: 9999px;
+    height: 48px;
+    font-size: 0.95rem;
+    background: linear-gradient(90deg, #0ea5e9 0%, #2563eb 52%, #4f46e5 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+      0 12px 26px rgba(37, 99, 235, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  /* Soft 3D rounded Google button */
+  .auth-google-btn {
+    border-radius: 16px;
+    height: 46px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+  }
+
+  html:not(.dark) .auth-google-btn {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    color: #0f172a;
+    box-shadow:
+      0 8px 20px rgba(59, 130, 246, 0.12),
+      inset 0 1px 0 #ffffff;
+  }
+
+  .auth-switch-row {
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+    margin-top: 14px;
+  }
+
+  .clean-forgot-btn {
+    color: #60a5fa;
+  }
+
+  html:not(.dark) .clean-forgot-btn {
+    color: #2563eb;
+  }
+}

@@ -441,6 +441,31 @@ export default function LoginPage({
           <div className="curved-shape" aria-hidden="true" />
           <div className="curved-shape2" aria-hidden="true" />
 
+          {/* Mobile-only soft 3D emblem (hidden on desktop) */}
+          <div className="mobile-login-emblem-wrap" aria-hidden="true">
+            <div className="mobile-login-emblem-tile">
+              <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="tfWave1" x1="10" y1="8" x2="26" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#3b82f6" />
+                    <stop offset="1" stopColor="#1d4ed8" />
+                  </linearGradient>
+                  <linearGradient id="tfWave2" x1="18" y1="6" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#38bdf8" />
+                    <stop offset="1" stopColor="#2563eb" />
+                  </linearGradient>
+                  <linearGradient id="tfWave3" x1="26" y1="4" x2="40" y2="28" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#ffffff" />
+                    <stop offset="1" stopColor="#c7d2fe" />
+                  </linearGradient>
+                </defs>
+                <path d="M13 17C20 19 25 26 22 38C15 33 10 26 13 17Z" fill="url(#tfWave1)" />
+                <path d="M19 10C28 13 33 22 28 34C21 28 16 19 19 10Z" fill="url(#tfWave2)" />
+                <path d="M26 5C34 9 38 17 34 26C28 21 23 13 26 5Z" fill="url(#tfWave3)" />
+              </svg>
+            </div>
+          </div>
+
           {/* ================= LOGIN FORM PANEL (LEFT) ================= */}
           <section
             className="auth-form-box login"
