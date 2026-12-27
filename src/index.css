@@ -6681,7 +6681,7 @@ html:not(.dark) .pro-edit-select option {
 
 /* ==========================================================================
    Mobile-Only Curved Notch Floating-Circle Bottom Navbar (<= 880px)
-   Matches reference video: 5 icons, sliding concave cutout & raised circle.
+   True transparent concave SVG notch + solid opaque wings & raised circle.
    Hidden completely on laptop/desktop (> 880px).
    ========================================================================== */
 .mobile-notch-nav {
@@ -6694,7 +6694,7 @@ html:not(.dark) .pro-edit-select option {
   }
 
   .pro-toast-container {
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-notch-nav {
@@ -6704,48 +6704,70 @@ html:not(.dark) .pro-edit-select option {
     right: 0;
     bottom: 0;
     z-index: 1300;
-    padding: 0;
+    width: 100%;
     pointer-events: none;
     --nav-surface: #0f1426;
-    --nav-cutout: #070913;
     --nav-icon: #94a3b8;
     --nav-icon-active: #ffffff;
     --nav-ring: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-    --nav-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+    filter: drop-shadow(0 -6px 18px rgba(0, 0, 0, 0.45));
   }
 
   html:not(.dark) .mobile-notch-nav {
     --nav-surface: #ffffff;
-    --nav-cutout: #e8ebfc;
     --nav-icon: #64748b;
     --nav-icon-active: #0f172a;
     --nav-ring: #ffffff;
-    --nav-shadow: 0 -6px 24px rgba(79, 70, 229, 0.14);
+    filter: drop-shadow(0 -4px 16px rgba(15, 23, 42, 0.12));
   }
 
-  .mobile-notch-track {
+  .mobile-notch-shell {
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
-    height: calc(68px + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
     width: 100%;
-    max-width: 100%;
-    margin: 0 auto;
-    background: var(--nav-surface);
-    border-radius: 22px 22px 0 0;
-    box-shadow: var(--nav-shadow);
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    height: 66px;
+    pointer-events: none;
+  }
+
+  /* Clipped background layer holding the sliding solid wings + SVG concave notch */
+  .mobile-notch-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: var(--nav-surface);
     pointer-events: auto;
   }
 
-  html:not(.dark) .mobile-notch-track {
-    border-top-color: rgba(15, 23, 42, 0.08);
+  .mobile-notch-bg-mover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 20%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    transform: translateX(calc(var(--active-index, 0) * 100%));
+    transition: transform 0.36s cubic-bezier(0.34, 1.22, 0.64, 1);
+    will-change: transform;
   }
 
-  /* Sliding container occupying 1/5th of the bar */
-  .mobile-notch-indicator {
+  .mobile-notch-wing {
+    flex: 0 0 200vw;
+    height: 100%;
+    background: var(--nav-surface);
+  }
+
+  .mobile-notch-svg {
+    flex: 0 0 104px;
+    width: 104px;
+    height: 66px;
+    display: block;
+    /* Overlap by 1px on each side to eliminate subpixel hairline seams */
+    margin: 0 -1px;
+  }
+
+  /* Sliding raised circular bubble sitting cleanly inside the transparent notch */
+  .mobile-notch-circle-mover {
     position: absolute;
     top: 0;
     left: 0;
@@ -6755,66 +6777,40 @@ html:not(.dark) .pro-edit-select option {
     justify-content: center;
     pointer-events: none;
     transform: translateX(calc(var(--active-index, 0) * 100%));
-    transition: transform 0.38s cubic-bezier(0.34, 1.32, 0.64, 1);
-    z-index: 1;
+    transition: transform 0.36s cubic-bezier(0.34, 1.22, 0.64, 1);
+    will-change: transform;
+    z-index: 2;
   }
 
-  /* Concave cutout cradle sitting at the top edge of the bar */
-  .mobile-notch-curve {
-    position: absolute;
-    top: -1px;
-    width: 74px;
-    height: 40px;
-    background: var(--nav-cutout);
-    border-bottom-left-radius: 38px;
-    border-bottom-right-radius: 38px;
-  }
-
-  /* Smooth rounded left & right shoulders flanking the concave notch */
-  .mobile-notch-curve::before,
-  .mobile-notch-curve::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    width: 22px;
-    height: 22px;
-    background: transparent;
-  }
-
-  .mobile-notch-curve::before {
-    left: -21px;
-    border-top-right-radius: 20px;
-    box-shadow: 7px -7px 0 7px var(--nav-cutout);
-  }
-
-  .mobile-notch-curve::after {
-    right: -21px;
-    border-top-left-radius: 20px;
-    box-shadow: -7px -7px 0 7px var(--nav-cutout);
-  }
-
-  /* Raised circular active button floating inside the notch */
   .mobile-notch-circle {
     position: absolute;
-    top: -22px;
-    width: 54px;
-    height: 54px;
+    top: -24px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     background: var(--nav-ring);
-    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.42);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45);
     border: 2px solid rgba(255, 255, 255, 0.16);
   }
 
   html:not(.dark) .mobile-notch-circle {
-    border: 1px solid rgba(15, 23, 42, 0.06);
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
   }
 
-  /* Navigation buttons */
-  .mobile-notch-btn {
+  /* 5 evenly spaced buttons (button center Y = 33px) */
+  .mobile-notch-buttons {
     position: relative;
-    z-index: 2;
-    height: 100%;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    width: 100%;
+    height: 66px;
+    pointer-events: auto;
+  }
+
+  .mobile-notch-btn {
+    height: 66px;
     min-width: 44px;
     min-height: 44px;
     display: flex;
@@ -6832,20 +6828,30 @@ html:not(.dark) .pro-edit-select option {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.38s cubic-bezier(0.34, 1.32, 0.64, 1);
+    transition: transform 0.36s cubic-bezier(0.34, 1.22, 0.64, 1);
+    will-change: transform;
   }
 
   .mobile-notch-btn.is-active {
     color: var(--nav-icon-active);
   }
 
+  /* Circle top=-24, h=52 -> center Y=+2px. Button center Y=33px -> delta=-31px */
   .mobile-notch-btn.is-active .mobile-notch-icon-wrap {
-    transform: translateY(-28px);
+    transform: translateY(-31px);
   }
 
   .mobile-notch-btn:focus-visible {
     outline: 2px solid #818cf8;
     outline-offset: -4px;
-    border-radius: 16px;
+    border-radius: 14px;
+  }
+
+  /* Solid safe-area extension for iPhones / gesture-bar devices */
+  .mobile-notch-safe-area {
+    height: env(safe-area-inset-bottom, 0px);
+    width: 100%;
+    background: var(--nav-surface);
+    pointer-events: auto;
   }
 }

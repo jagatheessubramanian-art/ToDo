@@ -32,33 +32,63 @@ export default function MobileBottomNav({
 
   return (
     <nav className="mobile-notch-nav" aria-label="Mobile Navigation">
-      <div className="mobile-notch-track" style={{ '--active-index': activeIndex }}>
-        {/* Sliding concave notch + raised circular bubble */}
-        <div className="mobile-notch-indicator" aria-hidden="true">
-          <div className="mobile-notch-curve" />
+      <div className="mobile-notch-shell" style={{ '--active-index': activeIndex }}>
+        {/* True transparent concave notch background (60fps GPU-sliding SVG + solid wings) */}
+        <div className="mobile-notch-bg" aria-hidden="true">
+          <div className="mobile-notch-bg-mover">
+            <div className="mobile-notch-wing mobile-notch-wing-left" />
+            <svg
+              className="mobile-notch-svg"
+              width="104"
+              height="66"
+              viewBox="0 0 104 66"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0 0C14 0 17 0 22 10C28 24 37 36 52 36C67 36 76 24 82 10C87 0 90 0 104 0V66H0V0Z"
+                fill="currentColor"
+              />
+            </svg>
+            <div className="mobile-notch-wing mobile-notch-wing-right" />
+          </div>
+        </div>
+
+        {/* Sliding raised circular bubble */}
+        <div className="mobile-notch-circle-mover" aria-hidden="true">
           <div className="mobile-notch-circle" />
         </div>
 
         {/* 5 evenly spaced navigation buttons */}
-        {NAV_ITEMS.map((item, index) => {
-          const isActive = index === activeIndex;
-          const IconComponent = item.Icon;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={`mobile-notch-btn ${isActive ? 'is-active' : ''}`}
-              onClick={() => handleClick(item)}
-              aria-label={item.label}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              <span className="mobile-notch-icon-wrap">
-                <IconComponent size={22} strokeWidth={isActive ? 2.4 : 1.9} aria-hidden="true" />
-              </span>
-            </button>
-          );
-        })}
+        <div className="mobile-notch-buttons">
+          {NAV_ITEMS.map((item, index) => {
+            const isActive = index === activeIndex;
+            const IconComponent = item.Icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`mobile-notch-btn ${isActive ? 'is-active' : ''}`}
+                onClick={() => handleClick(item)}
+                aria-label={item.label}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <span className="mobile-notch-icon-wrap">
+                  <IconComponent
+                    size={22}
+                    strokeWidth={isActive ? 2.4 : 1.9}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Solid safe-area extension for notched phones */}
+      <div className="mobile-notch-safe-area" aria-hidden="true" />
     </nav>
   );
 }
