@@ -8282,3 +8282,148 @@ html:not(.dark) .loading-label {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+   Post-Login Skeleton Shimmer Animation (Reference Image)
+   - Diagonal glowing cyan -> blue -> violet beam sweeping smoothly.
+   - Dark cosmic navy default + clean light-mode parity.
+   ========================================================================== */
+.app-skeleton-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #0a0e17;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.36s ease, visibility 0.36s ease;
+}
+
+.app-skeleton-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html:not(.dark) .app-skeleton-overlay {
+  background: #eef1fc;
+}
+
+.skeleton-ambient-glow {
+  position: absolute;
+  width: min(380px, 85vw);
+  height: 360px;
+  border-radius: 36px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(56, 189, 248, 0.2) 0%,
+    rgba(99, 102, 241, 0.16) 45%,
+    transparent 76%
+  );
+  filter: blur(44px);
+  pointer-events: none;
+}
+
+.skeleton-card-group {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.skeleton-header-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.skeleton-header-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-footer-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-block {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    125deg,
+    #2d3548 0%,
+    #2d3548 34%,
+    #38bdf8 48%,
+    #818cf8 56%,
+    #2d3548 68%,
+    #2d3548 100%
+  );
+  background-size: 260% 260%;
+  animation: skeletonDiagonalSweep 1.65s ease-in-out infinite;
+}
+
+html:not(.dark) .skeleton-block {
+  background: linear-gradient(
+    125deg,
+    #d6dcf2 0%,
+    #d6dcf2 34%,
+    #67e8f9 48%,
+    #a5b4fc 56%,
+    #d6dcf2 68%,
+    #d6dcf2 100%
+  );
+  background-size: 260% 260%;
+}
+
+.skeleton-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skeleton-hero-rect {
+  width: 100%;
+  height: 112px;
+  border-radius: 14px;
+}
+
+.skeleton-line {
+  height: 16px;
+  border-radius: 9999px;
+}
+
+.skeleton-line.w-100 { width: 100%; }
+.skeleton-line.w-85 { width: 88%; }
+.skeleton-line.w-65 { width: 66%; }
+.skeleton-line.w-60 { width: 62%; }
+
+@keyframes skeletonDiagonalSweep {
+  0% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+    background: #2d3548;
+  }
+  html:not(.dark) .skeleton-block {
+    background: #d6dcf2;
+  }
+}

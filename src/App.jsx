@@ -27,6 +27,7 @@ import ImportModal from './components/ImportModal';
 import LoginPage from './components/LoginPage';
 import MobileBottomNav from './components/MobileBottomNav';
 import LoadingScreen from './components/LoadingScreen';
+import SkeletonLoader from './components/SkeletonLoader';
 import { DEFAULT_PROFILES } from './constants';
 import {
   generateId,
@@ -212,6 +213,12 @@ export default function App({ initialAuthSession = null }) {
   const [showSplash, setShowSplash] = useState(!isTestEnv);
   const [mountSplash, setMountSplash] = useState(!isTestEnv);
 
+  // Post-login skeleton shimmer state (skipped in unit tests)
+  const [showSkeleton, setShowSkeleton] = useState(false);
+  const [mountSkeleton, setMountSkeleton] = useState(false);
+  const skeletonHideTimerRef = useRef(null);
+  const skeletonUnmountTimerRef = useRef(null);
+
   useEffect(() => {
     if (isTestEnv) return undefined;
     const hideTimer = setTimeout(() => setShowSplash(false), 1400);
@@ -221,6 +228,13 @@ export default function App({ initialAuthSession = null }) {
       clearTimeout(unmountTimer);
     };
   }, [isTestEnv]);
+
+  useEffect(() => {
+    return () => {
+      if (skeletonHideTimerRef.current) clearTimeout(skeletonHideTimerRef.current);
+      if (skeletonUnmountTimerRef.current) clearTimeout(skeletonUnmountTimerRef.current);
+    };
+  }, []);
 
   // Listen to Firebase Auth state (skipped in unit tests)
   useEffect(() => {
@@ -336,6 +350,15 @@ export default function App({ initialAuthSession = null }) {
     setAuthSession(session);
     setActiveProfile(targetProfile);
 
+    if (!isTestEnv) {
+      if (skeletonHideTimerRef.current) clearTimeout(skeletonHideTimerRef.current);
+      if (skeletonUnmountTimerRef.current) clearTimeout(skeletonUnmountTimerRef.current);
+      setMountSkeleton(true);
+      setShowSkeleton(true);
+      skeletonHideTimerRef.current = setTimeout(() => setShowSkeleton(false), 1200);
+      skeletonUnmountTimerRef.current = setTimeout(() => setMountSkeleton(false), 1600);
+    }
+
     const storageKey = getUserTodosStorageKey(session, targetProfile.id);
     const saved = storageKey ? safeGetStorage(storageKey, null) : null;
     setTodos(
@@ -361,6 +384,10 @@ export default function App({ initialAuthSession = null }) {
     localStorage.removeItem(AUTH_SESSION_KEY);
     setAuthSession(null);
     setTodos([]);
+    setShowSkeleton(false);
+    setMountSkeleton(false);
+    if (skeletonHideTimerRef.current) clearTimeout(skeletonHideTimerRef.current);
+    if (skeletonUnmountTimerRef.current) clearTimeout(skeletonUnmountTimerRef.current);
     undoStackRef.current = null;
     setIsAccountModalOpen(false);
     setIsMobileNavOpen(false);
@@ -797,6 +824,7 @@ export default function App({ initialAuthSession = null }) {
   return (
     <div className="pro-app-shell">
       {mountSplash && <LoadingScreen isVisible={showSplash} />}
+      {mountSkeleton && <SkeletonLoader isVisible={showSkeleton} />}
       {/* Background Mountain Horizon & Gradient Glows */}
       <div className="pro-scenic-backdrop" aria-hidden="true" />
 
