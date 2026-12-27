@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -82,19 +82,42 @@ export default function LoginPage({
   const [isLoading, setIsLoading] = useState(false);
   const [authStage, setAuthStage] = useState('idle'); // 'idle' | 'email-loading' | 'google-loading' | 'success'
   const [isGoogleFlow, setIsGoogleFlow] = useState(false);
+  const animTimersRef = useRef([]);
+
+  useEffect(() => {
+    return () => {
+      animTimersRef.current.forEach((id) => clearTimeout(id));
+      animTimersRef.current = [];
+    };
+  }, []);
 
   const isMobileViewport = () =>
     typeof window !== 'undefined' && window.innerWidth <= 760;
 
   const completeLoginWithAnimation = (payload, fromGoogle = false) => {
-    if (!isTestEnv && (fromGoogle || isMobileViewport())) {
-      setIsGoogleFlow(fromGoogle);
-      setAuthStage('success');
-      setTimeout(() => {
-        onLogin(payload);
-      }, 850);
+    if (isTestEnv) {
+      onLogin(payload);
       return;
     }
+
+    if (fromGoogle) {
+      // Run Google halo -> emerald checkmark AFTER Google account login succeeds
+      setIsGoogleFlow(true);
+      setAuthStage('google-loading');
+      const t1 = setTimeout(() => setAuthStage('success'), 900);
+      const t2 = setTimeout(() => onLogin(payload), 1750);
+      animTimersRef.current.push(t1, t2);
+      return;
+    }
+
+    if (isMobileViewport()) {
+      setIsGoogleFlow(false);
+      setAuthStage('success');
+      const t1 = setTimeout(() => onLogin(payload), 850);
+      animTimersRef.current.push(t1);
+      return;
+    }
+
     onLogin(payload);
   };
 
@@ -266,8 +289,6 @@ export default function LoginPage({
     }
 
     setIsLoading(true);
-    setIsGoogleFlow(true);
-    setAuthStage('google-loading');
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
