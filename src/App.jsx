@@ -26,6 +26,7 @@ import Toast from './components/Toast';
 import ImportModal from './components/ImportModal';
 import LoginPage from './components/LoginPage';
 import MobileBottomNav from './components/MobileBottomNav';
+import LoadingScreen from './components/LoadingScreen';
 import { DEFAULT_PROFILES } from './constants';
 import {
   generateId,
@@ -206,6 +207,20 @@ export default function App({ initialAuthSession = null }) {
   const isTestEnv =
     (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') ||
     (typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test');
+
+  // Initial splash loading screen state (skipped in unit tests)
+  const [showSplash, setShowSplash] = useState(!isTestEnv);
+  const [mountSplash, setMountSplash] = useState(!isTestEnv);
+
+  useEffect(() => {
+    if (isTestEnv) return undefined;
+    const hideTimer = setTimeout(() => setShowSplash(false), 1400);
+    const unmountTimer = setTimeout(() => setMountSplash(false), 1800);
+    return () => {
+      clearTimeout(hideTimer);
+      clearTimeout(unmountTimer);
+    };
+  }, [isTestEnv]);
 
   // Listen to Firebase Auth state (skipped in unit tests)
   useEffect(() => {
@@ -765,12 +780,15 @@ export default function App({ initialAuthSession = null }) {
   // MANDATORY AUTHENTICATION GATE:
   if (!authSession) {
     return (
-      <LoginPage
-        onLogin={handleLogin}
-        isDarkMode={isDarkMode}
-        onToggleTheme={toggleTheme}
-        availableProfiles={profiles}
-      />
+      <>
+        {mountSplash && <LoadingScreen isVisible={showSplash} />}
+        <LoginPage
+          onLogin={handleLogin}
+          isDarkMode={isDarkMode}
+          onToggleTheme={toggleTheme}
+          availableProfiles={profiles}
+        />
+      </>
     );
   }
 
@@ -778,6 +796,7 @@ export default function App({ initialAuthSession = null }) {
 
   return (
     <div className="pro-app-shell">
+      {mountSplash && <LoadingScreen isVisible={showSplash} />}
       {/* Background Mountain Horizon & Gradient Glows */}
       <div className="pro-scenic-backdrop" aria-hidden="true" />
 
