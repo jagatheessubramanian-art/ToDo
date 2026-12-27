@@ -596,7 +596,7 @@ export default function LoginPage({
                 <input
                   id="login-password-input"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter your password"
+                  placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="clean-text-input"
@@ -650,21 +650,6 @@ export default function LoginPage({
               </span>
             </button>
           </form>
-
-          {/* Quick Demo Credentials Link */}
-          {mode === 'login' && (
-            <button
-              type="button"
-              className="clean-demo-link"
-              onClick={() => {
-                setEmail('alex@taskflow.dev');
-                setPassword('password123');
-                setErrorMessage('');
-              }}
-            >
-              Fill demo credentials (alex@taskflow.dev)
-            </button>
-          )}
 
           {/* Divider "or" */}
           <div className="clean-divider-row">

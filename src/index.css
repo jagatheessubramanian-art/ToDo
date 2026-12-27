@@ -7243,16 +7243,36 @@ html:not(.dark) .pro-edit-select option {
   }
 
   .clean-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    column-gap: 12px;
     font-size: 0.78rem;
-    gap: 6px;
-    flex-wrap: nowrap;
   }
 
-  .clean-checkbox-label,
-  .clean-checkbox-text,
+  .clean-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .clean-checkbox-text {
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
   .clean-forgot-btn {
     font-size: 0.78rem;
     white-space: nowrap;
+    padding: 4px 0;
+    min-width: 0;
+    min-height: 36px;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .clean-submit-btn {
