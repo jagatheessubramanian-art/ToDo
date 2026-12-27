@@ -47,6 +47,31 @@ const PROFILES_KEY = 'taskflow_profiles_v1';
 const ACTIVE_PROFILE_KEY = 'taskflow_active_profile';
 const AUTH_SESSION_KEY = 'taskflow_auth_session';
 
+const LEGACY_DEMO_TITLES = new Set([
+  'explore taskflow features',
+  'review react component structure',
+  '30-minute evening walk & stretch',
+]);
+
+function isLegacyDemoTodo(todo) {
+  const title = (todo?.title || '').trim().toLowerCase();
+  return LEGACY_DEMO_TITLES.has(title);
+}
+
+function purgeLegacySharedStorage() {
+  try {
+    [
+      'taskflow_todos_personal',
+      'taskflow_todos_jack',
+      'taskflow_todos_work',
+      'taskflow_todos_v1',
+      'taskflow_todos_v2',
+    ].forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // ignore storage access errors
+  }
+}
+
 function getUserScope(session) {
   if (!session) return null;
   if (session.uid) return String(session.uid);
@@ -107,10 +132,13 @@ export default function App({ initialAuthSession = null }) {
 
   // Todos state strictly isolated per authenticated user & active profile (empty for new users)
   const [todos, setTodos] = useState(() => {
+    purgeLegacySharedStorage();
     const storageKey = getUserTodosStorageKey(authSession, activeProfile.id);
     if (!storageKey) return [];
     const list = safeGetStorage(storageKey, null);
-    return Array.isArray(list) ? deduplicateTasks(list) : [];
+    return Array.isArray(list)
+      ? deduplicateTasks(list).filter((t) => !isLegacyDemoTodo(t))
+      : [];
   });
 
   // Filter states
@@ -211,8 +239,15 @@ export default function App({ initialAuthSession = null }) {
       uid,
       activeProfile.id,
       (remoteTodos) => {
-        // Always reflect strictly this user's Firestore tasks (empty array for first-time users)
-        setTodos(Array.isArray(remoteTodos) ? deduplicateTasks(remoteTodos) : []);
+        const list = Array.isArray(remoteTodos) ? deduplicateTasks(remoteTodos) : [];
+        // Automatically purge previously auto-seeded demo tasks from Firestore
+        const legacyDocs = list.filter(isLegacyDemoTodo);
+        if (legacyDocs.length > 0) {
+          legacyDocs.forEach((doc) => {
+            deleteTodoFromFirestore(uid, activeProfile.id, doc.id);
+          });
+        }
+        setTodos(list.filter((t) => !isLegacyDemoTodo(t)));
       },
       (err) => {
         if (err?.code === 'permission-denied') {
@@ -288,7 +323,11 @@ export default function App({ initialAuthSession = null }) {
 
     const storageKey = getUserTodosStorageKey(session, targetProfile.id);
     const saved = storageKey ? safeGetStorage(storageKey, null) : null;
-    setTodos(Array.isArray(saved) ? deduplicateTasks(saved) : []);
+    setTodos(
+      Array.isArray(saved)
+        ? deduplicateTasks(saved).filter((t) => !isLegacyDemoTodo(t))
+        : []
+    );
 
     setToast({
       message: `Welcome, ${session.name}!`,
