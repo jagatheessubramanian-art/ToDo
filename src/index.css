@@ -8074,7 +8074,7 @@ html.dark .auth-switch-btn {
   text-decoration: underline;
 }
 
-/* Mobile Responsive Layout (<= 760px) with Smooth Diagonal Curtain Sweep */
+/* Mobile Responsive Layout (<= 760px) with Signature Angled Header & Slide Animation */
 @media (max-width: 760px) {
   .auth-border-shell {
     max-width: 420px;
@@ -8082,30 +8082,30 @@ html.dark .auth-switch-btn {
 
   .auth-card {
     height: auto;
-    min-height: 500px;
+    min-height: 520px;
     overflow: hidden;
   }
 
-  /* Keep diagonal sweeping curtain active on mobile! */
+  /* Permanent diagonal purple header wave that flips angle on Sign In <-> Register */
   .curved-shape {
     display: block;
     position: absolute;
-    left: -25%;
-    right: auto;
-    top: -20%;
-    width: 150%;
-    height: 140%;
-    border-top: 2px solid #c4b5fd;
+    left: -12%;
+    right: -12%;
+    top: -54px;
+    width: 124%;
+    height: 122px;
+    border-top: none;
     border-bottom: 2px solid #c4b5fd;
     transform-origin: center;
-    transform: translateX(120%) skewX(-18deg);
-    transition: transform 0.78s var(--auth-ease);
-    z-index: 6;
+    transform: rotate(-4deg);
+    transition: transform 0.65s var(--auth-ease);
+    z-index: 2;
     pointer-events: none;
   }
 
   .auth-card.active .curved-shape {
-    transform: translateX(-120%) skewX(-18deg);
+    transform: rotate(4deg);
     transition-delay: 0s;
   }
 
@@ -8115,28 +8115,31 @@ html.dark .auth-switch-btn {
   }
 
   .auth-theme-toggle-btn {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
-    color: #334155;
-    min-width: 40px;
-    min-height: 40px;
-    width: 40px;
-    height: 40px;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #fde68a;
+    min-width: 38px;
+    min-height: 38px;
+    width: 38px;
+    height: 38px;
+    top: 12px;
+    right: 14px;
     z-index: 10;
   }
 
-  html.dark .auth-theme-toggle-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #fde68a;
+  html:not(.dark) .auth-theme-toggle-btn,
+  html:not(.dark) .auth-card.active .auth-theme-toggle-btn {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
   }
 
   .auth-form-box {
     width: 100%;
-    padding: 28px 22px 24px !important;
+    padding: 84px 22px 24px !important;
     transition:
-      opacity 0.34s ease 0.22s,
-      transform 0.45s var(--auth-ease) 0.22s;
+      opacity 0.34s ease 0.12s,
+      transform 0.48s var(--auth-ease) 0.12s;
   }
 
   .auth-form-box.login {
@@ -8151,18 +8154,18 @@ html.dark .auth-switch-btn {
     position: absolute;
     inset: 0;
     opacity: 0;
-    transform: translateX(-28px);
+    transform: translateX(-30px);
     pointer-events: none;
-    transition: opacity 0.22s ease 0s, transform 0.32s var(--auth-ease) 0s;
+    transition: opacity 0.2s ease 0s, transform 0.3s var(--auth-ease) 0s;
   }
 
   .auth-form-box.register {
     position: absolute;
     inset: 0;
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(30px);
     pointer-events: none;
-    transition: opacity 0.22s ease 0s, transform 0.32s var(--auth-ease) 0s;
+    transition: opacity 0.2s ease 0s, transform 0.3s var(--auth-ease) 0s;
   }
 
   .auth-card.active .auth-form-box.register {
@@ -8172,8 +8175,8 @@ html.dark .auth-switch-btn {
     transform: translateX(0);
     pointer-events: auto;
     transition:
-      opacity 0.34s ease 0.22s,
-      transform 0.45s var(--auth-ease) 0.22s;
+      opacity 0.34s ease 0.12s,
+      transform 0.48s var(--auth-ease) 0.12s;
   }
 
   .auth-eye-btn {
