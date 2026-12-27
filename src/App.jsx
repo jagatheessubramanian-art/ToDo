@@ -808,7 +808,6 @@ export default function App({ initialAuthSession = null }) {
             onSearchChange={setSearchQuery}
             counts={counts}
             onOpenAccountModal={() => setIsAccountModalOpen(true)}
-            onOpenMobileNav={() => setIsMobileNavOpen(true)}
             notifications={notifications}
             isNotifOpen={isNotifDropdownOpen}
             onToggleNotif={() => setIsNotifDropdownOpen((prev) => !prev)}
@@ -973,12 +972,13 @@ export default function App({ initialAuthSession = null }) {
       {/* Mobile-only Curved Notch Bottom Navigation Bar */}
       <MobileBottomNav
         currentView={currentView}
-        isDrawerOpen={isAccountModalOpen}
+        isDrawerOpen={isMobileNavOpen}
         onSelectView={(view) => {
+          setIsMobileNavOpen(false);
           setCurrentView(view);
           if (view === 'list') setStatusFilter('all');
         }}
-        onOpenAccount={() => setIsAccountModalOpen(true)}
+        onToggleMenu={() => setIsMobileNavOpen((prev) => !prev)}
       />
 
       {/* Toast */}

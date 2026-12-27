@@ -1,19 +1,19 @@
 import React from 'react';
-import { Home, Columns3, CalendarDays, BarChart3, User } from 'lucide-react';
+import { Home, Columns3, CalendarDays, BarChart3, Menu } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'list', label: 'Tasks', Icon: Home },
   { id: 'kanban', label: 'Kanban', Icon: Columns3 },
   { id: 'calendar', label: 'Calendar', Icon: CalendarDays },
   { id: 'analytics', label: 'Analytics', Icon: BarChart3 },
-  { id: 'account', label: 'Account', Icon: User },
+  { id: 'menu', label: 'Menu', Icon: Menu },
 ];
 
 export default function MobileBottomNav({
   currentView,
   isDrawerOpen,
   onSelectView,
-  onOpenAccount,
+  onToggleMenu,
 }) {
   const activeIndex = isDrawerOpen
     ? 4
@@ -23,8 +23,8 @@ export default function MobileBottomNav({
       );
 
   const handleClick = (item) => {
-    if (item.id === 'account') {
-      if (onOpenAccount) onOpenAccount();
+    if (item.id === 'menu') {
+      if (onToggleMenu) onToggleMenu();
       return;
     }
     onSelectView(item.id);
@@ -36,22 +36,22 @@ export default function MobileBottomNav({
         {/* True transparent concave notch background (60fps GPU-sliding SVG + solid wings) */}
         <div className="mobile-notch-bg" aria-hidden="true">
           <div className="mobile-notch-bg-mover">
-            <div className="mobile-notch-wing mobile-notch-wing-left" />
+            <div className="mobile-notch-wing" />
             <svg
               className="mobile-notch-svg"
-              width="104"
-              height="66"
-              viewBox="0 0 104 66"
+              width="86"
+              height="64"
+              viewBox="0 0 86 64"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               preserveAspectRatio="none"
             >
               <path
-                d="M0 0C14 0 17 0 22 10C28 24 37 36 52 36C67 36 76 24 82 10C87 0 90 0 104 0V66H0V0Z"
+                d="M0 0C10 0 13 1 17 10C22 22 30 32 43 32C56 32 64 22 69 10C73 1 76 0 86 0V64H0V0Z"
                 fill="currentColor"
               />
             </svg>
-            <div className="mobile-notch-wing mobile-notch-wing-right" />
+            <div className="mobile-notch-wing" />
           </div>
         </div>
 
@@ -73,10 +73,11 @@ export default function MobileBottomNav({
                 onClick={() => handleClick(item)}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
+                aria-expanded={item.id === 'menu' ? isDrawerOpen : undefined}
               >
                 <span className="mobile-notch-icon-wrap">
                   <IconComponent
-                    size={22}
+                    size={21}
                     strokeWidth={isActive ? 2.4 : 1.9}
                     aria-hidden="true"
                   />

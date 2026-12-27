@@ -6681,7 +6681,7 @@ html:not(.dark) .pro-edit-select option {
 
 /* ==========================================================================
    Mobile-Only Curved Notch Floating-Circle Bottom Navbar (<= 880px)
-   True transparent concave SVG notch + solid opaque wings & raised circle.
+   + Mobile Header, Text Alignment & Zero-Overflow Fixes
    Hidden completely on laptop/desktop (> 880px).
    ========================================================================== */
 .mobile-notch-nav {
@@ -6690,11 +6690,131 @@ html:not(.dark) .pro-edit-select option {
 
 @media (max-width: 880px) {
   .pro-app-shell {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 10px calc(92px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .pro-main-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .pro-center-column {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 14px;
+    gap: 16px;
+  }
+
+  /* Hide top hamburger — Menu lives inside bottom navbar now */
+  .pro-mobile-menu-btn {
+    display: none !important;
+  }
+
+  .pro-greeting-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .greeting-left-group,
+  .greeting-text-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .greeting-heading {
+    display: block;
+    font-size: clamp(1.22rem, 5.2vw, 1.5rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    margin: 0;
+  }
+
+  .greeting-subheading {
+    font-size: 0.84rem;
+    line-height: 1.35;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep search, bell, and avatar neatly in one row */
+  .topbar-right-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pro-search-bar {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 12px;
+  }
+
+  .pro-notif-wrapper,
+  .pro-user-profile-trigger {
+    flex-shrink: 0;
+  }
+
+  .pro-bell-button,
+  .avatar-wrapper {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Metrics 2x2 grid with strict minmax(0, 1fr) so nothing clips off-screen */
+  .pro-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pro-metric-card {
+    min-width: 0;
+    width: 100%;
+    padding: 12px 10px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .metric-icon-square {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .metric-info-col {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .metric-val {
+    font-size: 1.15rem;
+    line-height: 1.15;
+  }
+
+  .metric-lbl {
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .pro-toast-container {
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-notch-nav {
@@ -6724,7 +6844,7 @@ html:not(.dark) .pro-edit-select option {
   .mobile-notch-shell {
     position: relative;
     width: 100%;
-    height: 66px;
+    height: 64px;
     pointer-events: none;
   }
 
@@ -6758,11 +6878,10 @@ html:not(.dark) .pro-edit-select option {
   }
 
   .mobile-notch-svg {
-    flex: 0 0 104px;
-    width: 104px;
-    height: 66px;
+    flex: 0 0 86px;
+    width: 86px;
+    height: 64px;
     display: block;
-    /* Overlap by 1px on each side to eliminate subpixel hairline seams */
     margin: 0 -1px;
   }
 
@@ -6784,9 +6903,9 @@ html:not(.dark) .pro-edit-select option {
 
   .mobile-notch-circle {
     position: absolute;
-    top: -24px;
-    width: 52px;
-    height: 52px;
+    top: -22px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: var(--nav-ring);
     box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45);
@@ -6798,19 +6917,19 @@ html:not(.dark) .pro-edit-select option {
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
   }
 
-  /* 5 evenly spaced buttons (button center Y = 33px) */
+  /* 5 evenly spaced buttons (button center Y = 32px) */
   .mobile-notch-buttons {
     position: relative;
     z-index: 3;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     width: 100%;
-    height: 66px;
+    height: 64px;
     pointer-events: auto;
   }
 
   .mobile-notch-btn {
-    height: 66px;
+    height: 64px;
     min-width: 44px;
     min-height: 44px;
     display: flex;
@@ -6836,9 +6955,9 @@ html:not(.dark) .pro-edit-select option {
     color: var(--nav-icon-active);
   }
 
-  /* Circle top=-24, h=52 -> center Y=+2px. Button center Y=33px -> delta=-31px */
+  /* Circle top=-22, h=48 -> center Y=+2px. Button center Y=32px -> delta=-30px */
   .mobile-notch-btn.is-active .mobile-notch-icon-wrap {
-    transform: translateY(-31px);
+    transform: translateY(-30px);
   }
 
   .mobile-notch-btn:focus-visible {
