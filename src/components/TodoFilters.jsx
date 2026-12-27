@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   LayoutGrid,
   Clock,
@@ -22,6 +22,28 @@ export default function TodoFilters({
   counts,
 }) {
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  const sortMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isSortMenuOpen) return undefined;
+    const handleClickOutside = (e) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target)) {
+        setIsSortMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsSortMenuOpen(false);
+    };
+    window.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSortMenuOpen]);
+
+  const activeSortLabel = SORT_OPTIONS.find((opt) => opt.id === sortBy)?.label || 'Newest';
 
   // Staged filter selections before user clicks "Apply"
   const [selectedCategory, setSelectedCategory] = useState(categoryFilter);
@@ -93,23 +115,53 @@ export default function TodoFilters({
           </button>
         </div>
 
-        {/* Sort By Dropdown & Filter Settings Button */}
+        {/* Sort By Custom Glass Dropdown & Filter Settings Button */}
         <div className="pro-sort-controls-group">
-          <div className="pro-sort-dropdown-wrap">
+          <div className="pro-sort-dropdown-wrap custom-sort-wrap" ref={sortMenuRef}>
             <span className="sort-label">Sort by:</span>
-            <select
-              className="pro-sort-select"
-              value={sortBy}
-              onChange={(e) => onSortByChange(e.target.value)}
-              aria-label="Sort tasks by"
+            <button
+              type="button"
+              className={`pro-sort-trigger-btn ${isSortMenuOpen ? 'is-open' : ''}`}
+              onClick={() => setIsSortMenuOpen((prev) => !prev)}
+              aria-haspopup="listbox"
+              aria-expanded={isSortMenuOpen}
+              aria-label={`Sort tasks by ${activeSortLabel}`}
             >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="sort-arrow-icon" />
+              <span className="pro-sort-trigger-text">{activeSortLabel}</span>
+              <ChevronDown
+                size={14}
+                className={`sort-arrow-icon ${isSortMenuOpen ? 'rotated' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {isSortMenuOpen && (
+              <div
+                className="pro-sort-custom-menu"
+                role="listbox"
+                aria-label="Sort options"
+              >
+                {SORT_OPTIONS.map((opt) => {
+                  const isSelected = sortBy === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      className={`pro-sort-menu-option ${isSelected ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        onSortByChange(opt.id);
+                        setIsSortMenuOpen(false);
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      {isSelected && <Check size={14} strokeWidth={2.6} aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <button

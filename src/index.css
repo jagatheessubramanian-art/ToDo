@@ -8474,3 +8474,127 @@ html:not(.dark) .skeleton-block {
     height: 22px;
   }
 }
+
+
+/* ==========================================================================
+   Custom Glassmorphic "Sort by" Dropdown Menu (Dark & Light Mode)
+   Replaces the native browser <select> popup with a styled menu.
+   ========================================================================== */
+.custom-sort-wrap {
+  position: relative;
+  padding: 6px 12px 6px 14px;
+  gap: 8px;
+}
+
+.pro-sort-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 0;
+  min-width: 72px;
+}
+
+.pro-sort-trigger-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-sort-wrap .sort-arrow-icon {
+  position: static;
+  transform: rotate(0deg);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.custom-sort-wrap .sort-arrow-icon.rotated {
+  transform: rotate(180deg);
+  color: #a5b4fc;
+}
+
+.pro-sort-custom-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 156px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #12172c;
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: editModalFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html:not(.dark) .pro-sort-custom-menu {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 16px 36px rgba(79, 70, 229, 0.16);
+}
+
+.pro-sort-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pro-sort-menu-option:hover {
+  background: rgba(99, 102, 241, 0.16);
+  color: #ffffff;
+}
+
+.pro-sort-menu-option.is-selected {
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.38);
+}
+
+html:not(.dark) .pro-sort-menu-option {
+  color: #334155;
+}
+
+html:not(.dark) .pro-sort-menu-option:hover {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+html:not(.dark) .pro-sort-menu-option.is-selected {
+  background: linear-gradient(90deg, #6366f1 0%, #7c3aed 100%);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .custom-sort-wrap {
+    padding: 6px 12px;
+  }
+
+  .pro-sort-trigger-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.78rem;
+  }
+}
