@@ -7541,3 +7541,44 @@ html:not(.dark) .pro-edit-select option {
     justify-content: center;
   }
 }
+
+
+/* ==========================================================================
+   Toast Undo Button Pill Styling (Dark & Light Mode)
+   ========================================================================== */
+.pro-toast-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 13px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.4);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pro-toast-undo-btn:hover {
+  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(99, 102, 241, 0.55);
+}
+
+.pro-toast-undo-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+@media (max-width: 880px) {
+  .pro-toast-undo-btn {
+    padding: 5px 11px;
+    font-size: 0.72rem;
+  }
+}
