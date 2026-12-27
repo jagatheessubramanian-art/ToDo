@@ -65,6 +65,8 @@ function GoogleIcon() {
 
 export default function LoginPage({
   onLogin,
+  onGoogleAuthStart,
+  onGoogleAuthCancel,
   isDarkMode,
   onToggleTheme,
   availableProfiles = [],
@@ -289,6 +291,7 @@ export default function LoginPage({
     }
 
     setIsLoading(true);
+    if (onGoogleAuthStart) onGoogleAuthStart();
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
@@ -301,6 +304,7 @@ export default function LoginPage({
         rememberMe: true,
       }, true);
     } catch (err) {
+      if (onGoogleAuthCancel) onGoogleAuthCancel();
       setAuthStage('idle');
       if (err?.code === 'auth/popup-blocked') {
         try {

@@ -170,6 +170,7 @@ export default function App({ initialAuthSession = null }) {
   const [toast, setToast] = useState(null);
   const undoStackRef = useRef(null);
   const activeProfileIdRef = useRef(activeProfile.id);
+  const deferAuthMountRef = useRef(false);
 
   useEffect(() => {
     activeProfileIdRef.current = activeProfile.id;
@@ -252,7 +253,10 @@ export default function App({ initialAuthSession = null }) {
           loginAt: new Date().toISOString(),
         };
         safeSetStorage(AUTH_SESSION_KEY, session);
-        setAuthSession(session);
+        // Wait for Google login animation to finish before unmounting LoginPage
+        if (!deferAuthMountRef.current) {
+          setAuthSession(session);
+        }
       }
     });
     return () => unsubscribe();
@@ -346,6 +350,7 @@ export default function App({ initialAuthSession = null }) {
       loginAt: new Date().toISOString(),
     };
 
+    deferAuthMountRef.current = false;
     safeSetStorage(AUTH_SESSION_KEY, session);
     setAuthSession(session);
     setActiveProfile(targetProfile);
@@ -811,6 +816,12 @@ export default function App({ initialAuthSession = null }) {
         {mountSplash && <LoadingScreen isVisible={showSplash} />}
         <LoginPage
           onLogin={handleLogin}
+          onGoogleAuthStart={() => {
+            deferAuthMountRef.current = true;
+          }}
+          onGoogleAuthCancel={() => {
+            deferAuthMountRef.current = false;
+          }}
           isDarkMode={isDarkMode}
           onToggleTheme={toggleTheme}
           availableProfiles={profiles}
