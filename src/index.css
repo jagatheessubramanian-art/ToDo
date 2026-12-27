@@ -7587,3 +7587,11 @@ html:not(.dark) .pro-edit-select option {
     font-size: 0.72rem !important;
   }
 }
+
+
+/* Closing quotation mark alignment */
+.quote-marks-close {
+  text-align: right;
+  margin-bottom: 0;
+  margin-top: 4px;
+}
