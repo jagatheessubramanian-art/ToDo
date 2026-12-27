@@ -80,6 +80,21 @@ export default function LoginPage({
   const [errorMessage, setErrorMessage] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [authStage, setAuthStage] = useState('idle'); // 'idle' | 'email-loading' | 'google-loading' | 'success'
+
+  const isMobileViewport = () =>
+    typeof window !== 'undefined' && window.innerWidth <= 760;
+
+  const completeLoginWithMobileAnimation = (payload) => {
+    if (!isTestEnv && isMobileViewport()) {
+      setAuthStage('success');
+      setTimeout(() => {
+        onLogin(payload);
+      }, 850);
+      return;
+    }
+    onLogin(payload);
+  };
 
   const isTestEnv =
     (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') ||
@@ -205,12 +220,14 @@ export default function LoginPage({
     }
 
     setIsLoading(true);
+    setAuthStage('email-loading');
     try {
       let userCredential;
       if (mode === 'signup') {
         if (password.length < 6) {
           setErrorMessage('Password must be at least 6 characters long for Firebase accounts.');
           setIsLoading(false);
+          setAuthStage('idle');
           return;
         }
         userCredential = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
@@ -220,7 +237,7 @@ export default function LoginPage({
       }
 
       const user = userCredential.user;
-      onLogin({
+      completeLoginWithMobileAnimation({
         uid: user.uid,
         email: user.email || trimmedEmail,
         name: user.displayName || displayName,
@@ -229,6 +246,7 @@ export default function LoginPage({
         rememberMe,
       });
     } catch (err) {
+      setAuthStage('idle');
       setErrorMessage(formatFirebaseError(err));
     } finally {
       setIsLoading(false);
@@ -245,10 +263,11 @@ export default function LoginPage({
     }
 
     setIsLoading(true);
+    setAuthStage('google-loading');
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
-      onLogin({
+      completeLoginWithMobileAnimation({
         uid: user.uid,
         email: user.email,
         name: user.displayName || user.email?.split('@')[0] || 'User',
@@ -257,6 +276,7 @@ export default function LoginPage({
         rememberMe: true,
       });
     } catch (err) {
+      setAuthStage('idle');
       if (err?.code === 'auth/popup-blocked') {
         try {
           setInfoMessage('Redirecting to Google sign-in...');
@@ -332,6 +352,47 @@ export default function LoginPage({
       {/* Animated Border Shell (matches reference code) */}
       <div className="auth-border-shell">
         <main className={`auth-card ${isRegister ? 'active' : ''}`} id="authCard">
+          {/* Mobile-only AURA-style Auth Loading / Success Overlay */}
+          {authStage !== 'idle' && (
+            <div className={`mobile-auth-stage stage-${authStage}`} aria-live="polite" role="status">
+              {authStage === 'email-loading' && (
+                <div className="mobile-auth-spinner-wrap">
+                  <div className="mobile-auth-ripple" aria-hidden="true" />
+                  <div className="mobile-auth-pill-spinner">
+                    <span className="mobile-auth-ring" aria-hidden="true" />
+                  </div>
+                </div>
+              )}
+
+              {authStage === 'google-loading' && (
+                <div className="mobile-auth-google-wrap">
+                  <div className="mobile-google-halo" aria-hidden="true" />
+                  <div className="mobile-google-badge">
+                    <GoogleIcon />
+                  </div>
+                </div>
+              )}
+
+              {authStage === 'success' && (
+                <div className="mobile-auth-success-wrap">
+                  <div className="mobile-success-glow" aria-hidden="true" />
+                  <div className="mobile-success-check-circle" aria-hidden="true">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M5 13l4 4L19 7"
+                        stroke="#ffffff"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <p className="mobile-success-label">Sign in Successful</p>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Theme Switcher Button */}
           <button
             type="button"
