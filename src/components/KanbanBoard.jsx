@@ -43,6 +43,7 @@ export default function KanbanBoard({
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [sortBy, setSortBy] = useState('created_desc');
+  const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
   const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [isPriorityDropdownOpen, setIsPriorityDropdownOpen] = useState(false);
   const [activeMenuTaskId, setActiveMenuTaskId] = useState(null);
@@ -62,17 +63,19 @@ export default function KanbanBoard({
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
+        setIsSortDropdownOpen(false);
         setIsCategoryDropdownOpen(false);
         setIsPriorityDropdownOpen(false);
         setActiveMenuTaskId(null);
       }
     };
     const handleClickOutside = () => {
+      setIsSortDropdownOpen(false);
       setIsCategoryDropdownOpen(false);
       setIsPriorityDropdownOpen(false);
       setActiveMenuTaskId(null);
     };
-    if (isCategoryDropdownOpen || isPriorityDropdownOpen || activeMenuTaskId) {
+    if (isSortDropdownOpen || isCategoryDropdownOpen || isPriorityDropdownOpen || activeMenuTaskId) {
       window.addEventListener('keydown', handleKeyDown);
       window.addEventListener('click', handleClickOutside);
       return () => {
@@ -81,7 +84,7 @@ export default function KanbanBoard({
       };
     }
     return undefined;
-  }, [isCategoryDropdownOpen, isPriorityDropdownOpen, activeMenuTaskId]);
+  }, [isSortDropdownOpen, isCategoryDropdownOpen, isPriorityDropdownOpen, activeMenuTaskId]);
 
   const handleApplyFilters = () => {
     setCategoryFilter(stagedCategory);
@@ -187,24 +190,53 @@ export default function KanbanBoard({
           <span>Filters:</span>
         </div>
 
-        {/* Sort By Select */}
-        <div className="kanban-toolbar-item">
+        {/* Sort By Custom Dropdown */}
+        <div className="kanban-toolbar-item pos-relative">
           <span className="kanban-toolbar-label">Sort By:</span>
-          <div className="kanban-select-wrapper">
-            <select
-              className="kanban-native-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort Kanban cards"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="kanban-select-arrow" />
-          </div>
+          <button
+            type="button"
+            className={`kanban-dropdown-trigger ${isSortDropdownOpen ? 'active' : ''}`}
+            aria-haspopup="listbox"
+            aria-expanded={isSortDropdownOpen}
+            aria-label="Sort Kanban cards"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsSortDropdownOpen((prev) => !prev);
+              setIsCategoryDropdownOpen(false);
+              setIsPriorityDropdownOpen(false);
+            }}
+          >
+            <span>{SORT_OPTIONS.find((opt) => opt.id === sortBy)?.label || 'Newest'}</span>
+            <ChevronDown
+              size={14}
+              className={`sort-arrow-icon ${isSortDropdownOpen ? 'rotated' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {isSortDropdownOpen && (
+            <div className="kanban-custom-menu" role="listbox" aria-label="Sort Kanban options">
+              {SORT_OPTIONS.map((opt) => {
+                const isSelected = sortBy === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    className={`kanban-menu-item ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => {
+                      setSortBy(opt.id);
+                      setIsSortDropdownOpen(false);
+                    }}
+                  >
+                    <span>{opt.label}</span>
+                    {isSelected && <Check size={14} aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Category Dropdown */}
@@ -217,6 +249,7 @@ export default function KanbanBoard({
             onClick={(e) => {
               e.stopPropagation();
               setIsCategoryDropdownOpen((prev) => !prev);
+              setIsSortDropdownOpen(false);
               setIsPriorityDropdownOpen(false);
             }}
           >
@@ -271,6 +304,7 @@ export default function KanbanBoard({
             onClick={(e) => {
               e.stopPropagation();
               setIsPriorityDropdownOpen((prev) => !prev);
+              setIsSortDropdownOpen(false);
               setIsCategoryDropdownOpen(false);
             }}
           >
