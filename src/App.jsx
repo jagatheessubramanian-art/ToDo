@@ -25,6 +25,7 @@ import ConfirmModal from './components/ConfirmModal';
 import Toast from './components/Toast';
 import ImportModal from './components/ImportModal';
 import LoginPage from './components/LoginPage';
+import MobileBottomNav from './components/MobileBottomNav';
 import { INITIAL_TODOS, DEFAULT_PROFILES } from './constants';
 import {
   generateId,
@@ -762,17 +763,17 @@ export default function App({ initialAuthSession = null }) {
       {/* Background Mountain Horizon & Gradient Glows */}
       <div className="pro-scenic-backdrop" aria-hidden="true" />
 
-      {/* Mobile Navigation Backdrop */}
-      {isMobileNavOpen && (
-        <div
-          className="pro-mobile-nav-backdrop"
-          onClick={() => setIsMobileNavOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
       {/* Main 3-Column Glass Layout Container */}
       <div className="pro-main-container">
+        {/* Mobile Navigation Backdrop (same stacking context as Sidebar) */}
+        {isMobileNavOpen && (
+          <div
+            className="pro-mobile-nav-backdrop"
+            onClick={() => setIsMobileNavOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
         {/* LEFT COLUMN: Sidebar Navigation */}
         <Sidebar
           currentView={currentView}
@@ -967,6 +968,17 @@ export default function App({ initialAuthSession = null }) {
         type={confirmModal.type || 'warning'}
         onConfirm={confirmModal.onConfirm}
         onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+      />
+
+      {/* Mobile-only Curved Notch Bottom Navigation Bar */}
+      <MobileBottomNav
+        currentView={currentView}
+        isDrawerOpen={isAccountModalOpen}
+        onSelectView={(view) => {
+          setCurrentView(view);
+          if (view === 'list') setStatusFilter('all');
+        }}
+        onOpenAccount={() => setIsAccountModalOpen(true)}
       />
 
       {/* Toast */}
