@@ -202,9 +202,11 @@ export default function RightWidget({ counts, userName = 'Jack' }) {
 
       {/* Inspiration Quote Card moved below Quick Stats */}
       <div className="sidebar-quote-card right-quote-widget">
-        <div className="quote-marks" aria-hidden="true">“</div>
-        <p className="quote-text">Small steps, big changes!</p>
-        <div className="quote-marks quote-marks-close" aria-hidden="true">”</div>
+        <p className="quote-text">
+          <span className="quote-marks-inline quote-open" aria-hidden="true">“</span>
+          Small steps, big changes!
+          <span className="quote-marks-inline quote-close" aria-hidden="true">”</span>
+        </p>
       </div>
     </aside>
   );

@@ -7589,9 +7589,19 @@ html:not(.dark) .pro-edit-select option {
 }
 
 
-/* Closing quotation mark alignment */
-.quote-marks-close {
-  text-align: right;
-  margin-bottom: 0;
-  margin-top: 4px;
+/* Inline quotation marks placed neatly right around the quote text */
+.quote-marks-inline {
+  color: #a78bfa;
+  font-family: serif;
+  font-size: 1.5rem;
+  line-height: 0;
+  vertical-align: -0.18em;
+}
+
+.quote-open {
+  margin-right: 4px;
+}
+
+.quote-close {
+  margin-left: 4px;
 }
