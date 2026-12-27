@@ -7304,3 +7304,194 @@ html:not(.dark) .pro-edit-select option {
     font-size: 0.8rem;
   }
 }
+
+
+/* ==========================================================================
+   Updated Mobile Tabbar (Image 2 Style: 3D Icons + Pop-Up Tilt + Label)
+   + Compact Toast Notification Snackbar (<= 880px only)
+   Desktop / laptop (> 880px) completely untouched.
+   ========================================================================== */
+.mobile-tabbar-nav {
+  display: none;
+}
+
+@media (max-width: 880px) {
+  /* Hide previous notch nav styles */
+  .mobile-notch-nav {
+    display: none !important;
+  }
+
+  /* Compact toast snackbar on mobile */
+  .pro-toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    justify-content: center;
+  }
+
+  .pro-toast-card {
+    min-width: 0;
+    width: auto;
+    max-width: 320px;
+    padding: 8px 12px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+
+  .pro-toast-icon-box {
+    width: 26px;
+    height: 26px;
+  }
+
+  .pro-toast-icon-box svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pro-toast-title {
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  .pro-toast-desc {
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .pro-toast-close-btn {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 2px;
+  }
+
+  .pro-app-shell {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* New flat rounded solid bottom tabbar matching Image 2 */
+  .mobile-tabbar-nav {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1300;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .mobile-tabbar-surface {
+    position: relative;
+    width: 100%;
+    background: #13182e;
+    border-radius: 22px 22px 0 0;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: auto;
+  }
+
+  html:not(.dark) .mobile-tabbar-surface {
+    background: #ffffff;
+    border-top-color: rgba(15, 23, 42, 0.06);
+    box-shadow: 0 -8px 28px rgba(79, 70, 229, 0.14);
+  }
+
+  .mobile-tabbar-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    width: 100%;
+    height: 54px;
+  }
+
+  .mobile-tabbar-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    height: 54px;
+    min-width: 44px;
+    padding: 4px 2px 2px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-tabbar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    filter: grayscale(1) opacity(0.5);
+    transform: translateY(0) scale(0.92) rotate(0deg);
+    transition:
+      transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.28s ease;
+    will-change: transform, filter;
+  }
+
+  .mobile-tabbar-item.is-active .mobile-tabbar-icon {
+    filter: grayscale(0) opacity(1) drop-shadow(0 8px 12px rgba(99, 102, 241, 0.4));
+    transform: translateY(-16px) scale(1.22) rotate(-8deg);
+  }
+
+  .mobile-tabbar-label {
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1;
+    color: #94a3b8;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition: color 0.22s ease, font-weight 0.22s ease;
+  }
+
+  .mobile-tabbar-item.is-active .mobile-tabbar-label {
+    color: #a78bfa;
+    font-weight: 700;
+  }
+
+  html:not(.dark) .mobile-tabbar-item.is-active .mobile-tabbar-label {
+    color: #7c3aed;
+  }
+
+  .mobile-tabbar-item:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: -2px;
+    border-radius: 12px;
+  }
+
+  .mobile-tabbar-home-indicator {
+    width: 34%;
+    max-width: 120px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  html:not(.dark) .mobile-tabbar-home-indicator {
+    background: rgba(15, 23, 42, 0.2);
+  }
+}
+
+/* Keep metric card labels readable on very narrow phones (<= 400px) */
+@media (max-width: 400px) {
+  .metric-icon-square {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .metric-icon-square svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .metric-lbl {
+    font-size: 0.62rem;
+  }
+}
