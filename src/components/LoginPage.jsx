@@ -12,7 +12,6 @@ import { auth, googleProvider } from '../firebase';
 import {
   CheckSquare,
   Mail,
-  Lock,
   User,
   Eye,
   EyeOff,
@@ -20,10 +19,6 @@ import {
   Moon,
   UserPlus,
   X,
-  Zap,
-  TrendingUp,
-  Trophy,
-  ArrowRight,
 } from 'lucide-react';
 
 const DEFAULT_GOOGLE_ACCOUNTS = [
@@ -45,6 +40,29 @@ const DEFAULT_GOOGLE_ACCOUNTS = [
   },
 ];
 
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+      />
+    </svg>
+  );
+}
+
 export default function LoginPage({
   onLogin,
   isDarkMode,
@@ -52,6 +70,8 @@ export default function LoginPage({
   availableProfiles = [],
 }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
+  const isRegister = mode === 'signup';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -92,7 +112,7 @@ export default function LoginPage({
     }
   };
 
-  // Google Account Chooser Modal State
+  // Google Account Chooser Modal State (used in test env)
   const [isGoogleChooserOpen, setIsGoogleChooserOpen] = useState(false);
   const [isUsingCustomGoogle, setIsUsingCustomGoogle] = useState(false);
   const [customGoogleEmail, setCustomGoogleEmail] = useState('');
@@ -110,7 +130,7 @@ export default function LoginPage({
   }, [isGoogleChooserOpen]);
 
   useEffect(() => {
-    if (isTestEnv) return;
+    if (isTestEnv) return undefined;
     let isMounted = true;
     getRedirectResult(auth)
       .then((result) => {
@@ -135,8 +155,12 @@ export default function LoginPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTestEnv]);
 
-  const validateEmail = (val) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  const validateEmail = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setErrorMessage('');
+    setInfoMessage('');
   };
 
   const handleSubmit = async (e) => {
@@ -286,9 +310,7 @@ export default function LoginPage({
   const handleCustomGoogleSubmit = (e) => {
     e.preventDefault();
     const trimmed = customGoogleEmail.trim();
-    if (!trimmed || !validateEmail(trimmed)) {
-      return;
-    }
+    if (!trimmed || !validateEmail(trimmed)) return;
     setIsGoogleChooserOpen(false);
     onLogin({
       email: trimmed,
@@ -300,429 +322,309 @@ export default function LoginPage({
 
   return (
     <div className="login-dual-screen">
-      {/* Decorative Pastel Background Blobs (clipped to viewport) */}
+      {/* Decorative Clipped Background Blobs */}
       <div className="login-bg-layer" aria-hidden="true">
         <div className="login-bg-shape shape-top-left" />
         <div className="login-bg-shape shape-top-right" />
         <div className="login-bg-shape shape-bottom-left" />
       </div>
 
-      {/* Main Dual-Column Authentication Card */}
-      <main className="login-split-card">
-        {/* ================= LEFT BANNER (PURPLE HERO) ================= */}
-        <section className="login-hero-panel">
-          {/* Brand Row */}
-          <div className="hero-brand-row">
-            <div className="hero-logo-box">
-              <CheckSquare className="hero-check-svg" size={26} strokeWidth={2.8} />
+      {/* Animated Border Shell (matches reference code) */}
+      <div className="auth-border-shell">
+        <main className={`auth-card ${isRegister ? 'active' : ''}`} id="authCard">
+          {/* Theme Switcher Button */}
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="auth-theme-toggle-btn form-theme-toggle-btn"
+            title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label="Toggle theme"
+          >
+            {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+
+          {/* Diagonal Sweeping Curtains (reversed delays cover-then-reveal) */}
+          <div className="curved-shape" aria-hidden="true" />
+          <div className="curved-shape2" aria-hidden="true" />
+
+          {/* ================= LOGIN FORM PANEL (LEFT) ================= */}
+          <section
+            className="auth-form-box login"
+            aria-label="Sign in"
+            aria-hidden={isRegister}
+            inert={isRegister ? true : undefined}
+          >
+            <div className="auth-form-kicker">
+              <CheckSquare size={15} strokeWidth={2.6} aria-hidden="true" />
+              <span>TaskFlow</span>
             </div>
-            <span className="hero-brand-name">TaskFlow</span>
-          </div>
+            <h1 className="auth-form-title">Sign In</h1>
+            <h2 className="sr-only">LOGIN</h2>
 
-          {/* Tagline (uses <p> so <h1> in form panel is first heading in DOM order) */}
-          <p className="hero-tagline">
-            Plan. Track. <span className="tagline-highlight">Achieve.</span>
-          </p>
-
-          {/* Description */}
-          <p className="hero-description">
-            Organize your tasks, boost productivity and reach your goals easily.
-          </p>
-
-          {/* 3D-Styled Illustration Area: Clipboard + Alarm Clock + Potted Plant */}
-          <div className="hero-illustration-stage">
-            {/* Ambient Purple Backdrop Curves */}
-            <div className="hero-backdrop-glow" aria-hidden="true" />
-
-            <svg
-              className="hero-3d-svg"
-              viewBox="0 0 340 240"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="plantPotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="100%" stopColor="#e2e8f0" />
-                </linearGradient>
-                <linearGradient id="leafGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#34d399" />
-                  <stop offset="100%" stopColor="#10b981" />
-                </linearGradient>
-                <linearGradient id="leafGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#6ee7b7" />
-                  <stop offset="100%" stopColor="#059669" />
-                </linearGradient>
-                <linearGradient id="boardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#6366f1" />
-                  <stop offset="100%" stopColor="#4f46e5" />
-                </linearGradient>
-                <linearGradient id="paperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="100%" stopColor="#f8fafc" />
-                </linearGradient>
-                <linearGradient id="clockBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#818cf8" />
-                  <stop offset="100%" stopColor="#6366f1" />
-                </linearGradient>
-                <linearGradient id="checkCircleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#6366f1" />
-                  <stop offset="100%" stopColor="#8b5cf6" />
-                </linearGradient>
-                <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
-                  <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#1e1b4b" floodOpacity="0.35" />
-                </filter>
-              </defs>
-
-              {/* Sparkles / Dynamic Whimsical Lines */}
-              <path d="M228 116 L236 108" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-              <path d="M242 124 L252 124" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-              <path d="M234 134 L244 140" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-
-              {/* --- 1. Potted Green Plant (Left) --- */}
-              <g className="illustration-plant">
-                {/* Leaves */}
-                <ellipse cx="64" cy="150" rx="14" ry="24" transform="rotate(-30 64 150)" fill="url(#leafGrad1)" />
-                <ellipse cx="46" cy="165" rx="12" ry="20" transform="rotate(-60 46 165)" fill="url(#leafGrad2)" />
-                <ellipse cx="80" cy="165" rx="12" ry="20" transform="rotate(35 80 165)" fill="url(#leafGrad1)" />
-                <ellipse cx="68" cy="135" rx="11" ry="22" transform="rotate(-10 68 135)" fill="url(#leafGrad2)" />
-
-                {/* Stems */}
-                <path d="M64 160 Q65 178 66 195" stroke="#059669" strokeWidth="3.5" strokeLinecap="round" />
-
-                {/* Plant Pot */}
-                <path
-                  d="M52 195 L56 226 C56 229 58 231 62 231 L74 231 C78 231 80 229 80 226 L84 195 Z"
-                  fill="url(#plantPotGrad)"
-                  filter="url(#softShadow)"
-                />
-                {/* Pot Rim */}
-                <rect x="50" y="191" width="36" height="7" rx="3.5" fill="#f1f5f9" />
-              </g>
-
-              {/* --- 2. 3D Clipboard with Checklist (Center) --- */}
-              <g className="illustration-clipboard" filter="url(#softShadow)">
-                {/* Clipboard Backboard (Angled / Tilted) */}
-                <rect
-                  x="74"
-                  y="62"
-                  width="132"
-                  height="172"
-                  rx="22"
-                  fill="url(#boardGrad)"
-                  transform="rotate(-5 74 62)"
-                />
-
-                {/* Top Clip on Board */}
-                <rect
-                  x="116"
-                  y="48"
-                  width="44"
-                  height="22"
-                  rx="7"
-                  fill="#818cf8"
-                  transform="rotate(-5 116 48)"
-                />
-                <circle cx="136" cy="56" r="4.5" fill="#e0e7ff" />
-
-                {/* White Paper Sheet */}
-                <rect
-                  x="82"
-                  y="72"
-                  width="116"
-                  height="152"
-                  rx="14"
-                  fill="url(#paperGrad)"
-                  transform="rotate(-5 82 72)"
-                />
-
-                {/* Item 1 */}
-                <circle cx="106" cy="104" r="10.5" fill="url(#checkCircleGrad)" />
-                <path d="M102 104 L105 107 L111 101" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="124" y="98" width="56" height="5" rx="2.5" fill="#93c5fd" />
-                <rect x="124" y="107" width="38" height="4" rx="2" fill="#bfdbfe" />
-
-                {/* Item 2 */}
-                <circle cx="109" cy="136" r="10.5" fill="url(#checkCircleGrad)" />
-                <path d="M105 136 L108 139 L114 133" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="127" y="130" width="54" height="5" rx="2.5" fill="#93c5fd" />
-                <rect x="127" y="139" width="42" height="4" rx="2" fill="#bfdbfe" />
-
-                {/* Item 3 */}
-                <circle cx="112" cy="168" r="10.5" fill="url(#checkCircleGrad)" />
-                <path d="M108 168 L111 171 L117 165" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                <rect x="130" y="162" width="52" height="5" rx="2.5" fill="#93c5fd" />
-                <rect x="130" y="171" width="34" height="4" rx="2" fill="#bfdbfe" />
-              </g>
-
-              {/* --- 3. 3D Alarm Clock (Right Front) --- */}
-              <g className="illustration-clock" filter="url(#softShadow)">
-                {/* Clock Outer Bezel */}
-                <circle cx="236" cy="164" r="48" fill="url(#clockBodyGrad)" />
-                {/* Clock Inner Face (White) */}
-                <circle cx="236" cy="164" r="38" fill="#f8fafc" />
-
-                {/* Clock Ticks */}
-                <circle cx="236" cy="132" r="2.5" fill="#a5b4fc" />
-                <circle cx="268" cy="164" r="2.5" fill="#a5b4fc" />
-                <circle cx="236" cy="196" r="2.5" fill="#a5b4fc" />
-                <circle cx="204" cy="164" r="2.5" fill="#a5b4fc" />
-
-                {/* Clock Hands: 10 past 10 */}
-                <line x1="236" y1="164" x2="236" y2="142" stroke="#1e1b4b" strokeWidth="4.5" strokeLinecap="round" />
-                <line x1="236" y1="164" x2="256" y2="152" stroke="#1e1b4b" strokeWidth="4" strokeLinecap="round" />
-                {/* Center Pivot Pin */}
-                <circle cx="236" cy="164" r="4" fill="#6366f1" />
-              </g>
-            </svg>
-          </div>
-
-          {/* Bottom 3 Feature Highlights Strip */}
-          <div className="hero-features-strip">
-            <div className="feature-item">
-              <Zap size={16} className="feature-icon" />
-              <span className="feature-label">Be Productive</span>
-            </div>
-            <div className="feature-item-divider" />
-            <div className="feature-item">
-              <TrendingUp size={16} className="feature-icon" />
-              <span className="feature-label">Track Progress</span>
-            </div>
-            <div className="feature-item-divider" />
-            <div className="feature-item">
-              <Trophy size={16} className="feature-icon" />
-              <span className="feature-label">Achieve More</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= RIGHT FORM PANEL (WHITE CLEAN) ================= */}
-        <section className="login-form-panel">
-          {/* Header Theme Switcher Shortcut */}
-          <div className="form-panel-top-bar">
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="form-theme-toggle-btn"
-              title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-label="Toggle theme"
-            >
-              {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-          </div>
-
-          {/* Main Title & Greeting */}
-          <div className="form-panel-header">
-            <h1 className="welcome-heading">
-              Welcome Back! <span className="welcome-wave" role="img" aria-label="wave">👋</span>
-            </h1>
-            <p className="welcome-subtext">
-              {mode === 'login'
-                ? 'Sign in to your TaskFlow account'
-                : 'Create your free TaskFlow account'}
-            </p>
-            {/* Screen-reader accessible heading for test & accessibility specs */}
-            <h2 className="sr-only">
-              {mode === 'login' ? 'LOGIN' : 'SIGN UP'}
-            </h2>
-          </div>
-
-          {/* Validation Error Alert */}
-          {errorMessage && (
-            <div className="clean-error-alert" role="alert">
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {/* Success / Info Alert */}
-          {infoMessage && (
-            <div className="clean-info-alert" role="status" aria-live="polite">
-              <span>{infoMessage}</span>
-            </div>
-          )}
-
-          {/* Credentials Form */}
-          <form className="clean-auth-form" onSubmit={handleSubmit} noValidate>
-            {/* Full Name Field (Sign Up Only) */}
-            {mode === 'signup' && (
-              <div className="clean-field-group">
-                <label htmlFor="signup-name-input" className="clean-field-label">
-                  Full Name
-                </label>
-                <div className="clean-input-box">
-                  <User size={18} className="clean-input-icon" aria-hidden="true" />
-                  <input
-                    id="signup-name-input"
-                    type="text"
-                    placeholder="Alex Johnson"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="clean-text-input"
-                    autoComplete="name"
-                    required
-                  />
-                </div>
+            {errorMessage && !isRegister && (
+              <div className="clean-error-alert auth-inline-alert" role="alert">
+                <span>{errorMessage}</span>
+              </div>
+            )}
+            {infoMessage && !isRegister && (
+              <div className="clean-info-alert auth-inline-alert" role="status" aria-live="polite">
+                <span>{infoMessage}</span>
               </div>
             )}
 
-            {/* Email Address Field */}
-            <div className="clean-field-group">
-              <label htmlFor="login-email-input" className="clean-field-label">
-                Email Address
-              </label>
-              <div className="clean-input-box">
-                <Mail size={18} className="clean-input-icon" aria-hidden="true" />
+            <form className="auth-form" onSubmit={handleSubmit} noValidate>
+              <div className="auth-input-box">
                 <input
                   id="login-email-input"
                   type="email"
-                  placeholder="you@example.com"
+                  name="email"
+                  placeholder=" "
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="clean-text-input"
                   autoComplete="email"
                   required
                 />
+                <label htmlFor="login-email-input">Email Address</label>
+                <Mail size={16} className="auth-input-icon" aria-hidden="true" />
               </div>
-            </div>
 
-            {/* Password Field */}
-            <div className="clean-field-group">
-              <label htmlFor="login-password-input" className="clean-field-label">
-                Password
-              </label>
-              <div className="clean-input-box">
-                <Lock size={18} className="clean-input-icon" aria-hidden="true" />
+              <div className="auth-input-box has-action">
                 <input
                   id="login-password-input"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Password"
+                  name="password"
+                  placeholder=" "
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="clean-text-input"
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  autoComplete="current-password"
                   required
                 />
+                <label htmlFor="login-password-input">Password</label>
                 <button
                   type="button"
-                  className="clean-eye-btn"
+                  className="auth-eye-btn clean-eye-btn"
                   onClick={() => setShowPassword((prev) => !prev)}
                   title={showPassword ? 'Hide password' : 'Show password'}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={isRegister ? -1 : 0}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-            </div>
 
-            {/* Remember Me & Forgot Password Row */}
-            <div className="clean-options-row">
-              <label className="clean-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="clean-checkbox-native"
-                />
-                <span className="clean-checkbox-custom" />
-                <span className="clean-checkbox-text">Remember me</span>
-              </label>
+              <div className="auth-options-row clean-options-row">
+                <label className="clean-checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="clean-checkbox-native"
+                    tabIndex={isRegister ? -1 : 0}
+                  />
+                  <span className="clean-checkbox-text">Remember me</span>
+                </label>
+
+                <button
+                  type="button"
+                  className="clean-forgot-btn"
+                  onClick={handleForgotPassword}
+                  disabled={isLoading}
+                  tabIndex={isRegister ? -1 : 0}
+                >
+                  Forgot password?
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                className="auth-btn-submit"
+                disabled={isLoading}
+                tabIndex={isRegister ? -1 : 0}
+              >
+                {isLoading ? 'Please wait...' : 'Sign In'}
+              </button>
+
+              <div className="auth-divider-row">
+                <span className="divider-hr" />
+                <span className="divider-text">or</span>
+                <span className="divider-hr" />
+              </div>
 
               <button
                 type="button"
-                className="clean-forgot-btn"
-                onClick={handleForgotPassword}
+                className="auth-google-btn"
+                onClick={handleGoogleSignInClick}
                 disabled={isLoading}
+                aria-label="Continue with Google"
+                tabIndex={isRegister ? -1 : 0}
               >
-                Forgot password?
+                <GoogleIcon />
+                <span>Continue with Google</span>
               </button>
-            </div>
 
-            {/* Submit Primary Pill Button */}
-            <button type="submit" className="clean-submit-btn" disabled={isLoading}>
-              <ArrowRight size={18} className="submit-arrow-icon" />
-              <span>
-                {isLoading
-                  ? 'Please wait...'
-                  : mode === 'login'
-                  ? 'Sign In'
-                  : 'Create Account'}
-              </span>
-            </button>
-          </form>
+              <p className="auth-switch-row">
+                Don&apos;t have an account?
+                <button
+                  type="button"
+                  className="auth-switch-btn mode-switch-btn"
+                  onClick={() => switchMode('signup')}
+                  tabIndex={isRegister ? -1 : 0}
+                >
+                  Sign Up
+                </button>
+              </p>
+            </form>
+          </section>
 
-          {/* Divider "or" */}
-          <div className="clean-divider-row">
-            <span className="divider-hr" />
-            <span className="divider-text">or</span>
-            <span className="divider-hr" />
-          </div>
+          {/* ================= LOGIN INFO PANEL (RIGHT) ================= */}
+          <aside className="auth-info-content login" aria-hidden={isRegister}>
+            <span className="auth-info-badge">TaskFlow Suite</span>
+            <p className="auth-gold-heading">
+              Welcome
+              <br />
+              <em>Back!</em>
+            </p>
+            <p className="auth-info-copy">
+              Sign in to pick up right where you left off.
+            </p>
+          </aside>
 
-          {/* Continue with Google Button */}
-          <button
-            type="button"
-            className="clean-google-btn"
-            onClick={handleGoogleSignInClick}
-            disabled={isLoading}
-            aria-label="Continue with Google"
+          {/* ================= REGISTER FORM PANEL (RIGHT) ================= */}
+          <section
+            className="auth-form-box register"
+            aria-label="Create account"
+            aria-hidden={!isRegister}
+            inert={!isRegister ? true : undefined}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-              />
-            </svg>
-            <span>Continue with Google</span>
-          </button>
+            <div className="auth-form-kicker">
+              <CheckSquare size={15} strokeWidth={2.6} aria-hidden="true" />
+              <span>TaskFlow</span>
+            </div>
+            <h2 className="auth-form-title">Register</h2>
 
-          {/* Toggle Login / Sign Up Bottom Prompt */}
-          <div className="clean-toggle-mode-row">
-            {mode === 'login' ? (
-              <p>
-                Don't have an account?{' '}
-                <button
-                  type="button"
-                  className="mode-switch-btn"
-                  onClick={() => {
-                    setMode('signup');
-                    setErrorMessage('');
-                  }}
-                >
-                  Create an account
-                </button>
-              </p>
-            ) : (
-              <p>
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  className="mode-switch-btn"
-                  onClick={() => {
-                    setMode('login');
-                    setErrorMessage('');
-                  }}
-                >
-                  Sign in
-                </button>
-              </p>
+            {errorMessage && isRegister && (
+              <div className="clean-error-alert auth-inline-alert" role="alert">
+                <span>{errorMessage}</span>
+              </div>
             )}
-          </div>
-        </section>
-      </main>
+            {infoMessage && isRegister && (
+              <div className="clean-info-alert auth-inline-alert" role="status" aria-live="polite">
+                <span>{infoMessage}</span>
+              </div>
+            )}
 
-      {/* Google Account Chooser Modal Dialog */}
+            <form className="auth-form" onSubmit={handleSubmit} noValidate>
+              <div className="auth-input-box">
+                <input
+                  id="reg-name-input"
+                  type="text"
+                  name="name"
+                  placeholder=" "
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  required
+                  tabIndex={!isRegister ? -1 : 0}
+                />
+                <label htmlFor="reg-name-input">Full Name</label>
+                <User size={16} className="auth-input-icon" aria-hidden="true" />
+              </div>
+
+              <div className="auth-input-box">
+                <input
+                  id="reg-email-input"
+                  type="email"
+                  name="reg-email"
+                  placeholder=" "
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                  tabIndex={!isRegister ? -1 : 0}
+                />
+                <label htmlFor="reg-email-input">Email</label>
+                <Mail size={16} className="auth-input-icon" aria-hidden="true" />
+              </div>
+
+              <div className="auth-input-box has-action">
+                <input
+                  id="reg-password-input"
+                  type={showPassword ? 'text' : 'password'}
+                  name="reg-password"
+                  placeholder=" "
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                  tabIndex={!isRegister ? -1 : 0}
+                />
+                <label htmlFor="reg-password-input">Create Password</label>
+                <button
+                  type="button"
+                  className="auth-eye-btn clean-eye-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={!isRegister ? -1 : 0}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                className="auth-btn-submit"
+                disabled={isLoading}
+                tabIndex={!isRegister ? -1 : 0}
+              >
+                {isLoading ? 'Please wait...' : 'Create Account'}
+              </button>
+
+              <div className="auth-divider-row">
+                <span className="divider-hr" />
+                <span className="divider-text">or</span>
+                <span className="divider-hr" />
+              </div>
+
+              <button
+                type="button"
+                className="auth-google-btn"
+                onClick={handleGoogleSignInClick}
+                disabled={isLoading}
+                tabIndex={!isRegister ? -1 : 0}
+              >
+                <GoogleIcon />
+                <span>Sign up with Google</span>
+              </button>
+
+              <p className="auth-switch-row">
+                Already have an account?
+                <button
+                  type="button"
+                  className="auth-switch-btn mode-switch-btn"
+                  onClick={() => switchMode('login')}
+                  tabIndex={!isRegister ? -1 : 0}
+                >
+                  Sign In
+                </button>
+              </p>
+            </form>
+          </section>
+
+          {/* ================= REGISTER INFO PANEL (LEFT) ================= */}
+          <aside className="auth-info-content register" aria-hidden={!isRegister}>
+            <span className="auth-info-badge">TaskFlow Suite</span>
+            <p className="auth-gold-heading">
+              <em>Welcome!</em>
+            </p>
+            <p className="auth-info-copy">
+              Create your account in seconds and organize your day effortlessly.
+            </p>
+          </aside>
+        </main>
+      </div>
+
+      {/* Google Account Chooser Modal Dialog (used in test env) */}
       {isGoogleChooserOpen && (
         <div
           className="modal-backdrop google-chooser-backdrop"
@@ -741,24 +643,7 @@ export default function LoginPage({
           >
             <div className="google-chooser-header">
               <div className="google-brand-row">
-                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                  />
-                </svg>
+                <GoogleIcon />
                 <button
                   type="button"
                   className="google-close-btn"
