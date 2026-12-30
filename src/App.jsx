@@ -222,8 +222,8 @@ export default function App({ initialAuthSession = null }) {
 
   useEffect(() => {
     if (isTestEnv) return undefined;
-    const hideTimer = setTimeout(() => setShowSplash(false), 1400);
-    const unmountTimer = setTimeout(() => setMountSplash(false), 1800);
+    const hideTimer = setTimeout(() => setShowSplash(false), 2200);
+    const unmountTimer = setTimeout(() => setMountSplash(false), 2650);
     return () => {
       clearTimeout(hideTimer);
       clearTimeout(unmountTimer);
