@@ -9,30 +9,6 @@ export default function LoadingScreen({ isVisible }) {
       aria-label="Loading TaskFlow"
       aria-hidden={!isVisible}
     >
-      {/* Minimalist corner HUD metadata */}
-      <div className="hud-corner hud-top-left" aria-hidden="true">
-        [ TASKFLOW ]
-      </div>
-      <div className="hud-corner hud-top-right" aria-hidden="true">
-        SYS // INIT
-      </div>
-      <div className="hud-corner hud-bottom-left" aria-hidden="true">
-        PLEASE WAIT...
-      </div>
-      <div className="hud-corner hud-bottom-right" aria-hidden="true">
-        <div className="hud-mini-bar">
-          <div className="hud-mini-bar-fill" />
-        </div>
-      </div>
-
-      {/* Left & right side crosshairs */}
-      <span className="hud-crosshair hud-crosshair-left" aria-hidden="true">
-        +
-      </span>
-      <span className="hud-crosshair hud-crosshair-right" aria-hidden="true">
-        +
-      </span>
-
       {/* Centerpiece: Outlined LOADING wordmark with animated liquid wave fill */}
       <div className="hud-loading-stage" aria-hidden="true">
         <svg
