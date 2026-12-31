@@ -102,7 +102,7 @@ export default function KanbanBoard({
       title: quickTitle.trim(),
       description: '',
       priority: 'medium',
-      category: 'work',
+      category: 'personal',
       dueDate: null,
       status: colId,
       completed: colId === 'completed',

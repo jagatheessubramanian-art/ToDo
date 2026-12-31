@@ -18,7 +18,7 @@ export default function EditTodoModal({ todo, isOpen, onClose, onSave }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('medium');
-  const [category, setCategory] = useState('work');
+  const [category, setCategory] = useState('personal');
   const [dueDate, setDueDate] = useState('');
   const [status, setStatus] = useState('todo');
   const [starred, setStarred] = useState(false);
@@ -30,7 +30,7 @@ export default function EditTodoModal({ todo, isOpen, onClose, onSave }) {
       setTitle(todo.title || '');
       setDescription(todo.description || '');
       setPriority(todo.priority || 'medium');
-      setCategory(todo.category || 'work');
+      setCategory(todo.category || 'personal');
       setDueDate(todo.dueDate || '');
       const currentStatus =
         todo.status || (todo.completed ? 'completed' : 'todo');

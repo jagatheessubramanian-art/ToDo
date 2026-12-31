@@ -285,7 +285,9 @@ export default function App({ initialAuthSession = null }) {
       (err) => {
         if (err?.code === 'permission-denied') {
           setToast({
+            title: 'Cloud Sync Paused',
             message: 'Cloud sync paused: check Firestore security rules in Firebase Console.',
+            type: 'warning',
           });
         }
       }
@@ -317,7 +319,9 @@ export default function App({ initialAuthSession = null }) {
     const result = safeSetStorage(storageKey, todos);
     if (!result.success && result.isQuota) {
       setToast({
+        title: 'Storage Full',
         message: 'Storage full! Please export tasks to free up browser storage.',
+        type: 'warning',
       });
     }
   }, [todos, authSession, activeProfile.id]);
@@ -329,7 +333,9 @@ export default function App({ initialAuthSession = null }) {
     const saved = storageKey ? safeGetStorage(storageKey, null) : null;
     setTodos(Array.isArray(saved) ? deduplicateTasks(saved) : []);
     setToast({
+      title: 'Workspace Switched',
       message: `Switched to ${profile.name}`,
+      type: 'info',
     });
   };
 
@@ -373,7 +379,9 @@ export default function App({ initialAuthSession = null }) {
     );
 
     setToast({
+      title: 'Welcome',
       message: `Welcome, ${session.name}!`,
+      type: 'info',
     });
   };
 
@@ -389,6 +397,7 @@ export default function App({ initialAuthSession = null }) {
     localStorage.removeItem(AUTH_SESSION_KEY);
     setAuthSession(null);
     setTodos([]);
+    setNotifications([]);
     setShowSkeleton(false);
     setMountSkeleton(false);
     if (skeletonHideTimerRef.current) clearTimeout(skeletonHideTimerRef.current);
@@ -397,7 +406,9 @@ export default function App({ initialAuthSession = null }) {
     setIsAccountModalOpen(false);
     setIsMobileNavOpen(false);
     setToast({
+      title: 'Logged Out',
       message: 'Logged out successfully',
+      type: 'info',
     });
   };
 
@@ -439,6 +450,7 @@ export default function App({ initialAuthSession = null }) {
   const handleDeleteNotification = (id) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
     setToast({
+      title: 'Notification Deleted',
       message: 'Notification deleted',
       type: 'info',
     });
@@ -447,6 +459,7 @@ export default function App({ initialAuthSession = null }) {
   const handleClearAllNotifications = () => {
     setNotifications([]);
     setToast({
+      title: 'Notifications Cleared',
       message: 'All notifications cleared',
       type: 'info',
     });
@@ -465,7 +478,9 @@ export default function App({ initialAuthSession = null }) {
     }
     playSound('success');
     setToast({
-      message: 'Task added successfully',
+      title: 'Task Added',
+      message: `"${newTodo.title.substring(0, 28)}${newTodo.title.length > 28 ? '...' : ''}" added`,
+      type: 'success',
       undoAction: null,
     });
   };
@@ -488,6 +503,12 @@ export default function App({ initialAuthSession = null }) {
 
       if (nextCompleted) {
         playSound('complete');
+        setToast({
+          title: 'Task Completed',
+          message: `"${target.title.substring(0, 28)}${target.title.length > 28 ? '...' : ''}" marked complete`,
+          type: 'success',
+          undoAction: null,
+        });
       }
 
       const allDone = updated.length > 0 && updated.every((t) => t.completed);
@@ -545,6 +566,12 @@ export default function App({ initialAuthSession = null }) {
 
       if (nextStatus === 'completed') {
         playSound('complete');
+        setToast({
+          title: 'Task Completed',
+          message: `"${target.title.substring(0, 28)}${target.title.length > 28 ? '...' : ''}" marked complete`,
+          type: 'success',
+          undoAction: null,
+        });
       }
 
       return updated;
@@ -580,7 +607,7 @@ export default function App({ initialAuthSession = null }) {
       title: title.trim(),
       description: '',
       priority: 'medium',
-      category: 'work',
+      category: 'personal',
       dueDate: dateStr,
       subtasks: [],
     });
@@ -621,9 +648,11 @@ export default function App({ initialAuthSession = null }) {
     playSound('delete');
 
     setToast({
+      title: 'Task Deleted',
       message: `"${todoToDelete.title.substring(0, 22)}${
         todoToDelete.title.length > 22 ? '...' : ''
       }" deleted`,
+      type: 'warning',
       undoAction: true,
     });
   };
@@ -649,7 +678,9 @@ export default function App({ initialAuthSession = null }) {
       saveTodoToFirestore(authSession.uid, activeProfile.id, normalized);
     }
     setToast({
-      message: 'Task updated',
+      title: 'Task Updated',
+      message: 'Task updated successfully',
+      type: 'info',
       undoAction: null,
     });
   };
@@ -672,7 +703,11 @@ export default function App({ initialAuthSession = null }) {
       if (authSession?.uid) {
         saveTodoToFirestore(authSession.uid, activeProfile.id, action.todo);
       }
-      setToast({ message: 'Task restored' });
+      setToast({
+        title: 'Task Restored',
+        message: 'Task restored',
+        type: 'info',
+      });
     }
     undoStackRef.current = null;
   };
@@ -684,10 +719,14 @@ export default function App({ initialAuthSession = null }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `todolist-pro-${activeProfile.id}-${getLocalDateString(new Date())}.json`;
+    a.download = `taskflow-${activeProfile.id}-${getLocalDateString(new Date())}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setToast({ message: 'Tasks exported successfully' });
+    setToast({
+      title: 'Tasks Exported',
+      message: 'Tasks exported successfully',
+      type: 'success',
+    });
   };
 
   // Import tasks
@@ -700,7 +739,11 @@ export default function App({ initialAuthSession = null }) {
 
       if (!validation.valid) {
         const errorMsg = validation.errors[0] || 'Unable to import file';
-        setToast({ message: `Import failed: ${errorMsg}` });
+        setToast({
+          title: 'Import Failed',
+          message: `Import failed: ${errorMsg}`,
+          type: 'error',
+        });
         return;
       }
 
@@ -711,14 +754,22 @@ export default function App({ initialAuthSession = null }) {
       });
     };
     reader.onerror = () => {
-      setToast({ message: 'Error reading file from disk' });
+      setToast({
+        title: 'Import Failed',
+        message: 'Error reading file from disk',
+        type: 'error',
+      });
     };
     reader.readAsText(file);
   };
 
   const handleConfirmImport = ({ tasks, strategy }) => {
     if (!Array.isArray(tasks) || tasks.length === 0) {
-      setToast({ message: 'No tasks to import' });
+      setToast({
+        title: 'Import Failed',
+        message: 'No tasks to import',
+        type: 'warning',
+      });
       return;
     }
 
@@ -729,7 +780,9 @@ export default function App({ initialAuthSession = null }) {
         replaceTodosInFirestore(authSession.uid, activeProfile.id, todos, next);
       }
       setToast({
+        title: 'Tasks Imported',
         message: `Replaced workspace with ${tasks.length} task${tasks.length === 1 ? '' : 's'}`,
+        type: 'success',
       });
     } else {
       const merged = mergeTasks(todos, tasks);
@@ -738,7 +791,9 @@ export default function App({ initialAuthSession = null }) {
         batchSaveTodosToFirestore(authSession.uid, activeProfile.id, merged);
       }
       setToast({
+        title: 'Tasks Imported',
         message: `Merged ${tasks.length} task${tasks.length === 1 ? '' : 's'} into workspace`,
+        type: 'success',
       });
     }
   };
@@ -866,9 +921,9 @@ export default function App({ initialAuthSession = null }) {
           onOpenAbout={() =>
             setConfirmModal({
               isOpen: true,
-              title: 'About TodoList Pro',
+              title: 'About TaskFlow',
               message:
-                'TodoList Pro is a premium glassmorphic task dashboard built with React 19. Manage tasks with sub-second responsiveness, offline persistence, and seamless analytics.',
+                'TaskFlow is a premium glassmorphic task dashboard built with React 19. Manage tasks with sub-second responsiveness, offline persistence, and seamless analytics.',
               confirmLabel: 'Awesome',
               onConfirm: () => setConfirmModal((prev) => ({ ...prev, isOpen: false })),
             })
@@ -909,7 +964,7 @@ export default function App({ initialAuthSession = null }) {
                     title: '',
                     description: '',
                     priority: 'medium',
-                    category: 'work',
+                    category: 'personal',
                     dueDate: '',
                     subtasks: [],
                     status: 'todo',

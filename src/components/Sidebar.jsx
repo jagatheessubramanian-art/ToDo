@@ -43,9 +43,8 @@ export default function Sidebar({
           <CheckSquare className="brand-check-icon" size={24} strokeWidth={2.8} />
         </div>
         <div className="brand-text">
-          <span className="brand-name">TodoList Pro</span>
+          <span className="brand-name">TaskFlow</span>
           <p className="brand-tagline">Plan • Focus • Achieve</p>
-          <span style={{ display: 'none' }}>TaskFlow</span>
           <span style={{ display: 'none' }}>Personal Space</span>
         </div>
         {onCloseMobile && (

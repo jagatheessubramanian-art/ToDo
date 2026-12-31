@@ -14,51 +14,10 @@ import {
   Trash2,
 } from 'lucide-react';
 
-export const INITIAL_NOTIFICATIONS = [
-  {
-    id: 'n-1',
-    type: 'completed',
-    title: 'Task Completed!',
-    message: '"Review React component structure" has been completed.',
-    time: '2m ago',
-    unread: true,
-  },
-  {
-    id: 'n-2',
-    type: 'assigned',
-    title: 'New Task Assigned',
-    message: 'You have been assigned a new task: "Update UI design".',
-    time: '10m ago',
-    unread: true,
-  },
-  {
-    id: 'n-3',
-    type: 'deadline',
-    title: 'Upcoming Deadline',
-    message: '"30-minute evening walk & stretch" is due today.',
-    time: '1h ago',
-    unread: true,
-  },
-  {
-    id: 'n-4',
-    type: 'system',
-    title: 'System Update',
-    message: 'TaskFlow has been updated to v2.0.0.',
-    time: '1 day ago',
-    unread: false,
-  },
-  {
-    id: 'n-5',
-    type: 'appreciation',
-    title: 'Thanks for being here!',
-    message: "Keep going, you're doing great! 💜",
-    time: '2 days ago',
-    unread: false,
-  },
-];
+export const INITIAL_NOTIFICATIONS = [];
 
 export function NotificationBell({
-  unreadCount = 3,
+  unreadCount = 0,
   isOpen,
   onToggle,
 }) {

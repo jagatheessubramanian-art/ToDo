@@ -55,7 +55,7 @@ export default function Toast({ toast, onDismiss, onUndo }) {
     if (toast.title) return toast.title;
     switch (type) {
       case 'success':
-        return 'Task Completed!';
+        return 'Success';
       case 'info':
         return 'Information';
       case 'warning':

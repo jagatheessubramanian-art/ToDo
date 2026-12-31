@@ -172,7 +172,7 @@ export default function SettingsModal({
           {activeTab === 'features' && (
             <div className="settings-features-list">
               <div className="features-section-intro">
-                <span className="features-intro-tag">TodoList Pro v2.0</span>
+                <span className="features-intro-tag">TaskFlow v2.0</span>
                 <p className="features-intro-text">
                   Here is the complete list of features and enhancements available in this release:
                 </p>

@@ -6,7 +6,7 @@ import { parseNaturalLanguageInput } from '../utils';
 export default function TodoForm({ onAddTodo, existingTodos = [], onOpenAdvanced }) {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState('medium');
-  const [category, setCategory] = useState('work');
+  const [category, setCategory] = useState('personal');
   const [dueDate, setDueDate] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const inputRef = useRef(null);
@@ -33,7 +33,7 @@ export default function TodoForm({ onAddTodo, existingTodos = [], onOpenAdvanced
     if (detected) {
       finalTitle = detected.title || trimmedTitle;
       if (detected.priority && priority === 'medium') finalPriority = detected.priority;
-      if (detected.category && category === 'work') finalCategory = detected.category;
+      if (detected.category && category === 'personal') finalCategory = detected.category;
       if (detected.dueDate && !dueDate) finalDueDate = detected.dueDate;
     }
 
@@ -48,7 +48,7 @@ export default function TodoForm({ onAddTodo, existingTodos = [], onOpenAdvanced
 
     setTitle('');
     setPriority('medium');
-    setCategory('work');
+    setCategory('personal');
     setDueDate('');
   };
 
@@ -100,6 +100,32 @@ export default function TodoForm({ onAddTodo, existingTodos = [], onOpenAdvanced
           <Send size={15} className="add-task-send-icon" />
           <span>Add Task</span>
         </button>
+      </div>
+
+      {/* Category Selector Chips (Personal is default) */}
+      <div className="composer-category-row" role="radiogroup" aria-label="Task category">
+        <span className="composer-category-label">
+          <Tag size={12} aria-hidden="true" />
+          <span>Category:</span>
+        </span>
+        <div className="composer-category-chips">
+          {CATEGORIES.map((cat) => {
+            const isSelected = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                className={`composer-cat-chip ${isSelected ? 'active' : ''}`}
+                onClick={() => setCategory(cat.id)}
+              >
+                <span className="chip-dot" style={{ backgroundColor: cat.color }} aria-hidden="true" />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {errorMessage && (
